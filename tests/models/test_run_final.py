@@ -66,7 +66,19 @@ def test_final_context_blocks_p3_fit_without_executing_training():
             PreMatchXGRegressor().fit(pd.DataFrame({"x":[1.]}),[1.],[1.])
 
 
-def test_execute_final_synthetic_sqlite_integration_is_offline_and_unique(tmp_path, monkeypatch):
+def test_execute_final_synthetic_sqlite_integration_is_offline_and_unique(tmp_path):
+    """Isola CUDA em um processo novo; qualquer falha nativa reprova o teste."""
+    import subprocess
+    import sys
+
+    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(tmp_path)],
+        capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120)
+    assert result.returncode == 0, f'exit={result.returncode}\n{result.stdout}\n{result.stderr}'
+    assert 'FINAL_SYNTHETIC_GPU_PASS' in result.stdout
+    assert (tmp_path/'final_eval_2026/.completed.json').is_file()
+
+
+def _exercise_final_synthetic(tmp_path, monkeypatch):
     """Fixtures inteiramente sinteticas; nunca abre data/cbp.db nem treina modelos.
 
     O runner real adquire o marcador, abre snapshot SQLite somente leitura e
@@ -251,3 +263,11 @@ def test_execute_final_synthetic_sqlite_integration_is_offline_and_unique(tmp_pa
     with pytest.raises(RuntimeError, match="ja registrada|ja iniciado"):
         run_final.execute_final(db_path=db, artifacts_dir=tmp_path, n_bootstrap=12)
     assert len(calls) == 1
+
+
+if __name__ == '__main__':
+    import sys
+
+    with pytest.MonkeyPatch.context() as isolated_patch:
+        _exercise_final_synthetic(Path(sys.argv[1]), isolated_patch)
+    print('FINAL_SYNTHETIC_GPU_PASS')

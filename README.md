@@ -346,3 +346,22 @@ horizonte distinto de T-24h); alvos xG: 326. P1 Log-Loss global 1,008286; P2
 Log-Loss placar/cauda 2,815361; P3 MAE combinado 0,520323. Recall de empate P1 é zero.
 A exposição prévia a 2026 limita a independência do teste. Os parágrafos anteriores
 que descrevem execução pendente registram o estado anterior; a execução acima os encerra.
+
+## TUI offline (`python -m cbp.tui`, etapa 20)
+
+```powershell
+.venv/Scripts/python -m cbp.tui --help
+.venv/Scripts/python -m cbp.tui --db-path data/cbp.db --artifacts-dir artifacts proximas --limit 3
+.venv/Scripts/python -m cbp.tui --db-path data/cbp.db --artifacts-dir artifacts partida ID_DA_PARTIDA
+.venv/Scripts/python -m cbp.tui --db-path data/cbp.db --artifacts-dir artifacts xgol ID_DA_PARTIDA
+.venv/Scripts/python -m cbp.tui --db-path data/cbp.db tabela --temporada 2026 --cutoff 2026-12-02T21:00:00Z
+```
+
+`proximas` lista os IDs locais; `--apos` aceita ISO 8601 com timezone. A TUI
+abre SQLite somente leitura, nunca coleta nem treina. Mostra P1, P2 (H/D/A
+condicional ao grid), P3, versões e cutoff, ausências de odds/escalação e
+diagnósticos separados de criação/conversão. A tabela usa resultados disponíveis
+pelo corte histórico presumido de 27h após kickoff; seu desempate local é declarado.
+Limiares de baixa confiança (<50%) e discrepância (10 pp) são provisórios.
+Odds de fechamento não geram sinal de valor em T-24h. Estados ausentes/incompatíveis
+produzem erro útil; previsões que antecedem os cortes de treino são recusadas.
