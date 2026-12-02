@@ -1,0 +1,53 @@
+"""Adaptador da fonte aberta ESPN (`bra.1`) — scoreboard, summary e roster (R05)."""
+
+from cbp.sources.espn.client import (
+    ESPN_CAPABILITIES,
+    EspnClient,
+    EspnEndpointResponse,
+    EspnScoreboardResponse,
+)
+from cbp.sources.espn.mapper import (
+    ESPN_DEFAULT_COMPETITION_ID,
+    ESPN_PLAYER_METRIC_KEYS,
+    ESPN_PLAYER_METRIC_SPECS,
+    ESPN_SOURCE_ID,
+    ESPN_TEAM_METRIC_KEYS,
+    ESPN_TEAM_METRIC_SPECS,
+    EspnMapper,
+    EspnMetricSpec,
+    EspnReconciliationSummary,
+    EspnSummaryMappingReport,
+    detect_commentary_language,
+    map_espn_event_type,
+    map_espn_status,
+    parse_espn_clock,
+    parse_espn_date,
+    parse_espn_datetime,
+    parse_espn_int,
+    parse_espn_number,
+)
+
+__all__ = [
+    "ESPN_CAPABILITIES",
+    "ESPN_DEFAULT_COMPETITION_ID",
+    "ESPN_PLAYER_METRIC_KEYS",
+    "ESPN_PLAYER_METRIC_SPECS",
+    "ESPN_SOURCE_ID",
+    "ESPN_TEAM_METRIC_KEYS",
+    "ESPN_TEAM_METRIC_SPECS",
+    "EspnClient",
+    "EspnEndpointResponse",
+    "EspnMapper",
+    "EspnMetricSpec",
+    "EspnReconciliationSummary",
+    "EspnScoreboardResponse",
+    "EspnSummaryMappingReport",
+    "detect_commentary_language",
+    "map_espn_event_type",
+    "map_espn_status",
+    "parse_espn_clock",
+    "parse_espn_date",
+    "parse_espn_datetime",
+    "parse_espn_int",
+    "parse_espn_number",
+]

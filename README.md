@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–04, 06)
+## Estado atual (Etapas 00–06)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -27,6 +27,11 @@ Entregue até o momento:
   - `map_rounds` produz DTOs externos preservando placares `None`, timestamps UTC, times embutidos e diagnósticos para status desconhecidos; rejeita divergência de temporada com `SeasonMismatchError` (nunca rotula temporada atual como histórica).
   - Classificação ponto no tempo (`build_standings_table`) reconstrói a tabela exclusivamente com partidas finalizadas anteriores ao `cutoff` UTC (sem usar tabela final atual como feature histórica).
   - CLI `python -m cbp.sources.dadosfutebol --season 2026 --check [--fixture <json>]` (validação offline sem chave ou consulta live exigindo `DADOSFUTEBOL_API_KEY`).
+- **Etapa 05 (`sources/espn` + cobertura histórica):** Adapter, mapper e CLI da fonte aberta ESPN `bra.1` (`src/cbp/sources/espn/client.py`, `src/cbp/sources/espn/mapper.py`, `src/cbp/sources/espn/__main__.py`) + relatório do piloto estratificado em [docs/COBERTURA.md](docs/COBERTURA.md):
+  - `EspnClient`: fonte aberta (sem API key), usa `HttpClient` + `RawCache` com `scoreboard(dates, limit)` (paginação por `page`, filtro de temporada, fallback automático de `YYYYMMDD-YYYYMMDD` para janelas `YYYYMM` quando a ESPN retorna HTTP 400, sem exigir contagem fixa), `summary(event_id)` e `team_roster(team_id)`. Satisfaz `SourceAdapter` e **não anuncia `Shot`** antes da etapa 08 (nem `MARKET_ODDS`).
+  - `EspnMapper`: produz DTOs com IDs externos e `fetched_at` UTC (`MatchDTO`, `MatchDetailDTO`, `TeamStatDTO`, `PlayerStatDTO`, `PlayerDTO`, `LineupDTO`, `PlayerAppearanceDTO`, `MatchEventDTO`, `CommentaryEntryDTO`). Normaliza percentuais/razões ESPN (`passPct`, `shotPct`, `crossPct`, `longballPct`, `tacklePct` de `0..1` para `0..100` e `possessionPct` em `0..100`), preserva unidades/`definition_id` e ausências (`None`), mapeia minutos/papel (`titular`/`reserva`/`banco_nao_utilizado`) e formação quando presentes, preserva eventos duplicados com `source_event_id` + `ordem` e expõe `commentary` bruto sem parsear.
+  - **Roster atual vs histórico:** `team_roster` e `enrich_match_detail_players` enriquecem apenas identidade biográfica estável (DOB, altura em `cm`, peso em `kg`, nacionalidade) de atletas já presentes na partida — nunca adicionam jogadores nem alteram `team_external_id`, escalações ou participações históricas.
+  - **Piloto histórico estratificado (`2012, 2018, 2022–2025`, 2026 bloqueado):** 30 summaries + 6 scoreboards + `/teams` + `/teams/3458/roster` registrados com hashes SHA-256 em [docs/COBERTURA.md](docs/COBERTURA.md). Portão xG **bloqueado para 2012** (`0/5` commentary, sem formação, sem `interceptions`); `2018` e `2022–2025` com `25/25` commentary em inglês (`en`), `30/30` placares reconciliados entre header/details/eventos e anomalia de `totalShots=0` detectada em `2022` (`event=630772`).
 - **Etapa 06 (`store`):** Persistência SQLite idempotente com schema EAV+proveniência, versionamento e exportação Parquet reproduzível (`src/cbp/store/schema.py`, `src/cbp/store/db.py`, `src/cbp/store/repository.py`):
   - Schema (`SCHEMA_VERSION = "1.0.0"`) para todas as 12 entidades fechadas do domínio + `PlayerAppearance`, `match_field_provenance`, `external_ref_overrides` (auditoria com autor/motivo/timestamp), `raw_snapshots` (revisões imutáveis por hash), `parser_versions`, `parser_runs`, `xg_model_versions` e `xg_predictions`.
   - `SQLiteDatabase` com `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`, controle transacional explícito (`BEGIN IMMEDIATE` / `SAVEPOINT`) e `match_transaction(match_id)` atômica por partida.
@@ -36,7 +41,8 @@ Entregue até o momento:
   - Consultas resolvidas recebem a `SourcePolicy` única por injeção (sem política embutida no store); exportação Parquet (PyArrow) com schemas explícitos, ordenação determinística, metadados de versão/proveniência/contagem e SHA-256 em `manifest.json`.
 
 ### Limites atuais
-- Ainda não há adapter ESPN/piloto histórico integrado nesta branch, ingestão/orquestração, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 05 e 07–21).
+- Ainda não há ingestão/orquestração (etapa 07), parser de chutes (etapa 08), features, modelos ou TUI executáveis (entregas das etapas 07–21).
+- `EspnClient` expõe `commentary` bruto sem parsear chutes (`Shot` entra somente na etapa 08); xG fica bloqueado em temporadas sem commentary (como 2012, ver [docs/COBERTURA.md](docs/COBERTURA.md)).
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
 - Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede; para histórico ausente em `dadosfutebol`, a ingestão usa fallback explícito ESPN.
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
@@ -109,6 +115,23 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
   - Em desenvolvimento, `db.recreate()` remove apenas os arquivos SQLite (`.sqlite`, `-wal`, `-shm`) e reaplica o schema limpo sem apagar os snapshots brutos em disco (`data/cache/`).
   - Para reconstruir o banco completo: recriar o SQLite com `db.recreate()` (ou apagar o arquivo SQLite) e reexecutar o replay da ingestão/parser sobre os snapshots brutos preservados (etapas 07–08) e os overrides versionados de `ExternalRef`, seguido de `repo.export_all_parquet(...)` para regenerar os Parquets determinísticos.
 
+## CLI da fonte ESPN (`python -m cbp.sources.espn`)
+
+```powershell
+# Validar plano sem rede ou escrita em disco
+.venv/Scripts/python -m cbp.sources.espn --pilot --dry-run
+
+# Consultar scoreboard de uma temporada (local-first via RawCache)
+.venv/Scripts/python -m cbp.sources.espn --season 2025 --limit 500
+
+# Consultar summary de uma partida ou roster atual de um clube
+.venv/Scripts/python -m cbp.sources.espn --event-id 732792
+.venv/Scripts/python -m cbp.sources.espn --team-id 3458
+
+# Executar piloto histórico estratificado (2012, 2018 e 2022-2025; bloqueia 2026)
+.venv/Scripts/python -m cbp.sources.espn --pilot --samples-per-season 5 --output-dir artifacts/espn_pilot
+```
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -117,6 +140,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/sources/test_base.py -v
 .venv/Scripts/python -m pytest tests/sources/test_http.py tests/sources/test_cache.py -v
 .venv/Scripts/python -m pytest tests/sources/dadosfutebol/ -v
+.venv/Scripts/python -m pytest tests/sources/espn/ -v
 .venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json

@@ -1,0 +1,521 @@
+{
+  "timestamp": "2026-12-02T02:26:51Z",
+  "status": "success",
+  "season": {
+    "year": 2026,
+    "displayName": "2026 Futebol Brasileiro",
+    "type": 13907,
+    "name": "2026 Brasileiro Serie A "
+  },
+  "team": {
+    "id": "3458",
+    "abbreviation": "CAP",
+    "location": "Athletico Paranaense",
+    "name": "Athletico Paranaense",
+    "displayName": "Athletico Paranaense"
+  },
+  "athletes": [
+    {
+      "id": "153754",
+      "uid": "s:600~a:153754",
+      "firstName": "Santos",
+      "middleName": "",
+      "fullName": "Santos",
+      "displayName": "Santos",
+      "shortName": "Santos",
+      "weight": 183.0,
+      "displayWeight": "183 lbs",
+      "height": 76.0,
+      "displayHeight": "6' 4\"",
+      "age": 36,
+      "dateOfBirth": "1990-03-17T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "23",
+      "position": {
+        "id": "1",
+        "name": "Goalkeeper",
+        "displayName": "Goalkeeper",
+        "abbreviation": "G",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "322655",
+      "uid": "s:600~a:322655",
+      "firstName": "Mycael",
+      "fullName": "Mycael",
+      "displayName": "Mycael",
+      "shortName": "Mycael",
+      "weight": 172.0,
+      "displayWeight": "172 lbs",
+      "height": 74.0,
+      "displayHeight": "6' 2\"",
+      "age": 22,
+      "dateOfBirth": "2004-03-12T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "1",
+      "position": {
+        "id": "1",
+        "name": "Goalkeeper",
+        "displayName": "Goalkeeper",
+        "abbreviation": "G",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "361393",
+      "uid": "s:600~a:361393",
+      "firstName": "Matheus",
+      "lastName": "Soares",
+      "fullName": "Matheus Rocha",
+      "displayName": "Matheus Rocha",
+      "shortName": "Matheus Rocha",
+      "weight": 183.0,
+      "displayWeight": "183 lbs",
+      "height": 76.0,
+      "displayHeight": "6' 4\"",
+      "age": 21,
+      "dateOfBirth": "2005-01-10T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "42",
+      "position": {
+        "id": "1",
+        "name": "Goalkeeper",
+        "displayName": "Goalkeeper",
+        "abbreviation": "G",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "192080",
+      "uid": "s:600~a:192080",
+      "firstName": "Carlos",
+      "middleName": "",
+      "lastName": "Terán",
+      "fullName": "Carlos Terán",
+      "displayName": "Carlos Terán",
+      "shortName": "C. Terán",
+      "weight": 185.0,
+      "displayWeight": "185 lbs",
+      "height": 74.0,
+      "displayHeight": "6' 2\"",
+      "age": 26,
+      "dateOfBirth": "2000-09-24T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Colombia",
+      "citizenshipCountry": {
+        "alternateId": "23",
+        "abbreviation": "COL"
+      },
+      "jersey": "13",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "198761",
+      "uid": "s:600~a:198761",
+      "firstName": "Gilberto",
+      "middleName": "",
+      "fullName": "Gilberto",
+      "displayName": "Gilberto",
+      "shortName": "Gilberto",
+      "weight": 168.0,
+      "displayWeight": "168 lbs",
+      "height": 71.0,
+      "displayHeight": "5' 11\"",
+      "age": 33,
+      "dateOfBirth": "1993-03-07T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "12",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "200660",
+      "uid": "s:600~a:200660",
+      "firstName": "Léo",
+      "middleName": "",
+      "fullName": "Léo",
+      "displayName": "Léo",
+      "shortName": "Léo",
+      "weight": 157.0,
+      "displayWeight": "157 lbs",
+      "height": 72.0,
+      "displayHeight": "6' 0\"",
+      "age": 30,
+      "dateOfBirth": "1996-03-06T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "3",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "270242",
+      "uid": "s:600~a:270242",
+      "firstName": "Juan",
+      "lastName": "Felipe Aguirre",
+      "fullName": "Juan Felipe Aguirre",
+      "displayName": "Juan Felipe Aguirre",
+      "shortName": "J. Felipe Aguirre",
+      "weight": 174.0,
+      "displayWeight": "174 lbs",
+      "height": 74.0,
+      "displayHeight": "6' 2\"",
+      "age": 30,
+      "dateOfBirth": "1996-08-29T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Colombia",
+      "citizenshipCountry": {
+        "alternateId": "23",
+        "abbreviation": "COL"
+      },
+      "jersey": "33",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "287688",
+      "uid": "s:600~a:287688",
+      "firstName": "Gastón",
+      "middleName": "",
+      "lastName": "Benavídez",
+      "fullName": "Gastón Benavídez",
+      "displayName": "Gastón Benavídez",
+      "shortName": "G. Benavídez",
+      "weight": 157.0,
+      "displayWeight": "157 lbs",
+      "height": 69.0,
+      "displayHeight": "5' 9\"",
+      "age": 31,
+      "dateOfBirth": "1995-10-23T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Argentina",
+      "citizenshipCountry": {
+        "alternateId": "1",
+        "abbreviation": "ARG"
+      },
+      "jersey": "29",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "309499",
+      "uid": "s:600~a:309499",
+      "firstName": "Lucas",
+      "lastName": "Esquivel",
+      "fullName": "Lucas Esquivel",
+      "displayName": "Lucas Esquivel",
+      "shortName": "L. Esquivel",
+      "weight": 172.0,
+      "displayWeight": "172 lbs",
+      "height": 71.0,
+      "displayHeight": "5' 11\"",
+      "age": 25,
+      "dateOfBirth": "2001-10-14T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Argentina",
+      "citizenshipCountry": {
+        "alternateId": "1",
+        "abbreviation": "ARG"
+      },
+      "jersey": "37",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "338881",
+      "uid": "s:600~a:338881",
+      "firstName": "Léo Derik",
+      "fullName": "Leonardo Derik",
+      "displayName": "Leonardo Derik",
+      "shortName": "Leonardo Derik",
+      "weight": 130.0,
+      "displayWeight": "130 lbs",
+      "height": 65.0,
+      "displayHeight": "5' 5\"",
+      "age": 21,
+      "dateOfBirth": "2005-07-24T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "61",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "382868",
+      "uid": "s:600~a:382868",
+      "firstName": "Maksym",
+      "lastName": "Voronov",
+      "fullName": "Maksym Voronov",
+      "displayName": "Maksym Voronov",
+      "shortName": "M. Voronov",
+      "age": 20,
+      "dateOfBirth": "2006-06-09T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Ukraine",
+      "citizenshipCountry": {
+        "alternateId": "408",
+        "abbreviation": "UKR"
+      },
+      "jersey": "76",
+      "position": {
+        "id": "1",
+        "name": "Goalkeeper",
+        "displayName": "Goalkeeper",
+        "abbreviation": "G",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "403290",
+      "uid": "s:600~a:403290",
+      "firstName": "Carlos Eduardo",
+      "fullName": "Carlos Eduardo",
+      "displayName": "Carlos Eduardo",
+      "shortName": "Carlos Eduardo",
+      "age": 20,
+      "dateOfBirth": "2006-03-10T08:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "80",
+      "position": {
+        "id": "1",
+        "name": "Goalkeeper",
+        "displayName": "Goalkeeper",
+        "abbreviation": "G",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "315789",
+      "uid": "s:600~a:315789",
+      "firstName": "Felipinho",
+      "fullName": "Filipinho",
+      "displayName": "Filipinho",
+      "shortName": "Filipinho",
+      "age": 25,
+      "dateOfBirth": "2001-10-18T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "5",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "360826",
+      "uid": "s:600~a:360826",
+      "firstName": "Dantas",
+      "fullName": "Dantas",
+      "displayName": "Dantas",
+      "shortName": "Dantas",
+      "age": 22,
+      "dateOfBirth": "2004-07-25T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "25",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    },
+    {
+      "id": "400904",
+      "uid": "s:600~a:400904",
+      "firstName": "Bruno",
+      "lastName": "Goncalves Baldini",
+      "fullName": "Bruno Baldini",
+      "displayName": "Bruno Baldini",
+      "shortName": "Bruno Baldini",
+      "age": 19,
+      "dateOfBirth": "2007-03-20T07:00Z",
+      "gender": "MALE",
+      "citizenship": "Brazil",
+      "citizenshipCountry": {
+        "alternateId": "20",
+        "abbreviation": "BRA"
+      },
+      "jersey": "55",
+      "position": {
+        "id": "2",
+        "name": "Defender",
+        "displayName": "Defender",
+        "abbreviation": "D",
+        "leaf": false
+      },
+      "status": {
+        "id": "1",
+        "name": "Active",
+        "type": "active",
+        "abbreviation": "Active"
+      }
+    }
+  ]
+}
