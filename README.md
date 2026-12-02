@@ -314,3 +314,35 @@ Validação da implementação da etapa 19 (2026-12-02): **257 testes passaram**
 129,77 s, exit 0 em CUDA; 20/20 ferramentas do plano, geração e excerpts aprovados.
 Log local: `artifacts/setup/pytest-etapa19-review.log`. Os bundles reais e a avaliação
 final continuam pendentes; nenhuma métrica final real é declarada por esses testes.
+
+### Runner real de desenvolvimento e portão final
+
+```powershell
+# Antes de iniciar o portão final: reaproveita o OOF já medido, validando sua proveniência.
+.venv/Scripts/python -m cbp.models.train_bundles --db-path data/cbp.db --artifacts-dir artifacts --reuse-oof artifacts/oof_probe
+# Alternativa de regeneração: omitir --reuse-oof; --trials 20 é o padrão.
+# Somente depois dos três bundles congelados e de todos os checks: uma execução final.
+.venv/Scripts/python -m cbp.models.run_final --db-path data/cbp.db --artifacts-dir artifacts --bootstrap 500
+```
+
+Treino concluído: P1/P3/P2 em `artifacts/{p1,p3,p2}/`; manifests de desenvolvimento
+em cada pasta e `artifacts/training_manifest.json`. P1 e P3 incluem seus auxiliares
+congelados em `bundle/auxiliary_xg/`. OOF é usado no treino; calibração/inferência P1
+usa `pre_p1_calibration`, e P3 usa `full_dev_2025` na inferência. Essa mudança de regime
+é identificada nos manifests. P1 selecionou `none` na validação interna e foi
+congelado sem calibrador aplicado; não se presume benefício de temperatura.
+
+O teste cria `artifacts/final_eval_2026/.started.json` antes de ler os desfechos,
+registra hashes de modelos/baselines/SQLite e usa uma transação somente leitura.
+Esse marcador persiste inclusive após falha; não o remova para reavaliar 2026.
+Treino/refit de desenvolvimento fica bloqueado após abrir o portão final. Os testes
+sintéticos isolados não retreinam os bundles reais. O piso positivo de P2 é `1e-6`,
+aplicado tanto no desenvolvimento quanto na inferência de taxas P3 nulas.
+
+Execução real concluída em 2026-12-02: treino P1/P3/P2 em 343,05 s e avaliação
+coordenada única de 370 jogos de 2026, exit 0. Relatório: `artifacts/final_eval_2026/report.json`;
+proveniência: `manifest.json` e `.started.json`. Odds pareadas: 333 jogos (fechamento,
+horizonte distinto de T-24h); alvos xG: 326. P1 Log-Loss global 1,008286; P2
+Log-Loss placar/cauda 2,815361; P3 MAE combinado 0,520323. Recall de empate P1 é zero.
+A exposição prévia a 2026 limita a independência do teste. Os parágrafos anteriores
+que descrevem execução pendente registram o estado anterior; a execução acima os encerra.

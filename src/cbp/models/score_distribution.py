@@ -52,6 +52,7 @@ DEFAULT_TAIL_TOLERANCE: float = 1e-4
 # correcao de Dixon-Coles difere de 1 estao dentro do grid, o que permite
 # tratar a cauda com o fator 1 (sem correcao) sem perder massa.
 MIN_MAX_GOALS: int = 2
+P2_RATE_FLOOR: float = 1e-6
 
 
 class ScoreDistributionError(ValueError):
@@ -383,26 +384,56 @@ class ScoreFitSample:
         object.__setattr__(self, "kickoff_utc", self.kickoff_utc.astimezone(timezone.utc))
 
 
+def _candidate_score_log_losses(
+    samples: Sequence[ScoreFitSample], scales, rhos, *, max_goals: int, eps: float = 1e-15,
+):
+    """LL CUDA vetorizada [candidato, partida], com a mesma categoria grid+cauda.
+
+    Fora do grid o rotulo e a categoria unica ``tail``, nao uma celula exata
+    de suporte infinito. A soma dos quatro ajustes DC cancela; portanto a
+    massa do grid e o produto das CDFs Poisson ate ``max_goals``.
+    """
+    import torch
+
+    if not samples or max_goals < MIN_MAX_GOALS:
+        raise ScoreDistributionError("Amostras nao vazias e max_goals >= 2 obrigatorios.")
+    home = torch.tensor([s.xg_home for s in samples], dtype=torch.float64, device="cuda")
+    away = torch.tensor([s.xg_away for s in samples], dtype=torch.float64, device="cuda")
+    goals_h = torch.tensor([s.home_goals for s in samples], dtype=torch.float64, device="cuda")
+    goals_a = torch.tensor([s.away_goals for s in samples], dtype=torch.float64, device="cuda")
+    lh, la = scales[:, None] * home[None, :], scales[:, None] * away[None, :]
+    rho = rhos[:, None]
+    log_lh, log_la = lh.log(), la.log()
+    log_p = (-lh - la + goals_h * log_lh + goals_a * log_la
+             - torch.special.gammaln(goals_h + 1) - torch.special.gammaln(goals_a + 1))
+    tau = torch.ones_like(log_p)
+    tau = torch.where((goals_h == 0) & (goals_a == 0), 1 - lh * la * rho, tau)
+    tau = torch.where((goals_h == 0) & (goals_a == 1), 1 + lh * rho, tau)
+    tau = torch.where((goals_h == 1) & (goals_a == 0), 1 + la * rho, tau)
+    tau = torch.where((goals_h == 1) & (goals_a == 1), 1 - rho, tau)
+    log_p = log_p + tau.clamp_min(0).log()
+    k = torch.arange(max_goals + 1, dtype=torch.float64, device="cuda")
+    log_fact = torch.special.gammaln(k + 1)
+    cdf_h = (-lh[..., None] + k * log_lh[..., None] - log_fact).exp().sum(-1)
+    cdf_a = (-la[..., None] + k * log_la[..., None] - log_fact).exp().sum(-1)
+    log_tail = (1 - cdf_h * cdf_a).clamp(0, 1).log()
+    outside = (goals_h > max_goals) | (goals_a > max_goals)
+    log_p = torch.where(outside[None, :], log_tail, log_p)
+    return -log_p.clamp(min=math.log(eps), max=0).mean(dim=1)
+
+
 def _exact_score_log_loss(
-    samples: Sequence[ScoreFitSample],
-    *,
-    scale: float,
-    rho: float,
-    max_goals: int,
-    eps: float = 1e-15,
+    samples: Sequence[ScoreFitSample], *, scale: float, rho: float,
+    max_goals: int, eps: float = 1e-15,
 ) -> float:
-    """Log-Loss do placar exato com a massa da cauda incluida."""
-    if not samples:
-        raise ScoreDistributionError("Amostras nao podem ser vazias.")
-    total = 0.0
-    for sample in samples:
-        dist = build_score_distribution(
-            xg_home=sample.xg_home, xg_away=sample.xg_away, scale=scale, rho=rho,
-            max_goals=max_goals,
-        )
-        p = float(dist.prob_exact_score(sample.home_goals, sample.away_goals))
-        total += -math.log(max(eps, min(1.0, p)))
-    return total / len(samples)
+    """LL da categoria placar-no-grid/cauda, calculada em lote CUDA."""
+    require_cuda()
+    import torch
+
+    scales = torch.tensor([scale], dtype=torch.float64, device="cuda")
+    rhos = torch.tensor([rho], dtype=torch.float64, device="cuda")
+    return float(_candidate_score_log_losses(samples, scales, rhos,
+                                             max_goals=max_goals, eps=eps)[0].item())
 
 
 def fit_dixon_coles_params(
@@ -452,37 +483,39 @@ def fit_dixon_coles_params(
                              for s in (*train, *valid)], dtype=torch.float64, device="cuda")
     all_away = torch.tensor([_validate_positive_rate(s.xg_away, "xg_away")
                              for s in (*train, *valid)], dtype=torch.float64, device="cuda")
-    best: dict[str, Any] | None = None
-    for scale in scale_grid:
-        if not math.isfinite(scale) or scale <= 0:
-            raise ScoreDistributionError("Escalas candidatas devem ser finitas e positivas.")
-        home, away = all_home * float(scale), all_away * float(scale)
-        if not bool(torch.isfinite(home).all() & torch.isfinite(away).all()):
-            raise ScoreDistributionError("Lambdas candidatos devem ser finitos.")
-        lower = torch.maximum(-1 / home, -1 / away).max().item()
-        upper = torch.minimum(1 / (home * away), torch.ones_like(home)).min().item()
-        for rho in rho_grid:
-            # Viabilidade usa apenas taxas, em treino e validacao; a selecao
-            # por desfechos continua exclusiva da validacao temporal.
-            if not math.isfinite(rho) or not lower <= rho <= upper:
-                continue
-            try:
-                loss = _exact_score_log_loss(
-                    valid, scale=float(scale), rho=float(rho), max_goals=max_goals
-                )
-            except ScoreDistributionError:
-                # rho viola a restricao de positividade nesta partida: descartado.
-                continue
-            if best is None or loss < best["valid_exact_score_log_loss"]:
-                best = {
-                    "scale": float(scale),
-                    "rho": float(rho),
-                    "valid_exact_score_log_loss": loss,
-                }
-    if best is None:
+    scales_list = [float(scale) for scale in scale_grid]
+    if any(not math.isfinite(scale) or scale <= 0 for scale in scales_list):
+        raise ScoreDistributionError("Escalas candidatas devem ser finitas e positivas.")
+    # Candidatos nao finitos de rho eram descartados no loop original.
+    rhos_list = [float(rho) for rho in rho_grid if math.isfinite(rho)]
+    if not scales_list or not rhos_list:
+        raise ScoreDistributionError("Nenhum par (escala, rho) do grid respeitou a restricao de positividade.")
+    scales = torch.tensor(scales_list, dtype=torch.float64, device="cuda")
+    rhos = torch.tensor(rhos_list, dtype=torch.float64, device="cuda")
+    home = scales[:, None] * all_home[None, :]
+    away = scales[:, None] * all_away[None, :]
+    if not bool(torch.isfinite(home).all() & torch.isfinite(away).all()):
+        raise ScoreDistributionError("Lambdas candidatos devem ser finitos.")
+    lower = torch.maximum(-1 / home, -1 / away).amax(dim=1)
+    upper = torch.minimum(1 / (home * away), torch.ones_like(home)).amin(dim=1)
+    feasible = (rhos[None, :] >= lower[:, None]) & (rhos[None, :] <= upper[:, None])
+    # flatten preserva a ordem original scale-major/rho-minor e o primeiro
+    # candidato no desempate. Viabilidade consulta taxas de ambos os blocos;
+    # a selecao por desfechos consulta exclusivamente a validacao.
+    candidate_scales = scales.repeat_interleave(len(rhos))[feasible.flatten()]
+    candidate_rhos = rhos.repeat(len(scales))[feasible.flatten()]
+    if candidate_scales.numel() == 0:
         raise ScoreDistributionError(
             "Nenhum par (escala, rho) do grid respeitou a restricao de positividade."
         )
+    losses = _candidate_score_log_losses(valid, candidate_scales, candidate_rhos,
+                                         max_goals=max_goals)
+    best_index = int(losses.argmin().item())
+    best = {
+        "scale": float(candidate_scales[best_index].item()),
+        "rho": float(candidate_rhos[best_index].item()),
+        "valid_exact_score_log_loss": float(losses[best_index].item()),
+    }
     train_loss = _exact_score_log_loss(
         train, scale=best["scale"], rho=best["rho"], max_goals=max_goals
     )

@@ -440,3 +440,42 @@ def test_fit_requires_candidate_valid_in_training_and_cannot_disable_time_gate()
     assert result["rho"] == 0.
     with pytest.raises(ScoreDistributionError, match="obrigatoria"):
         fit_dixon_coles_params(train=train, valid=valid, require_temporal_separation=False)
+
+
+def test_vectorized_fit_matches_independent_grid_and_tail_objective(monkeypatch):
+    """Selecao em lote mantem o LL da categoria cauda e a ordem dos candidatos."""
+    import cbp.models.score_distribution as module
+
+    train = [ScoreFitSample("train", datetime(2024, 1, 1, tzinfo=timezone.utc), 1.7, 1.2, 2, 0)]
+    goals = [(0, 0), (0, 1), (1, 0), (1, 1), (3, 0), (0, 7)]
+    valid = [ScoreFitSample(f"v{i}", datetime(2025, 1, i + 1, tzinfo=timezone.utc),
+                            1.2 + i / 10, .8 + i / 10, h, a)
+             for i, (h, a) in enumerate(goals)]
+    expected = []
+    for scale in [.8, 1., 1.2]:
+        for rho in [-.1, 0., .1]:
+            probabilities = [build_score_distribution(xg_home=s.xg_home, xg_away=s.xg_away,
+                scale=scale, rho=rho, max_goals=2).prob_exact_score(s.home_goals, s.away_goals)
+                for s in valid]
+            loss = sum(-math.log(max(1e-15, min(1., p))) for p in probabilities) / len(valid)
+            expected.append((loss, scale, rho))
+    expected_loss, expected_scale, expected_rho = min(expected, key=lambda row: row[0])
+
+    def no_per_match_grid(**kwargs):
+        raise AssertionError("fit nao deve gerar nem transferir grids por partida/candidato")
+
+    monkeypatch.setattr(module, "build_score_distribution", no_per_match_grid)
+    result = fit_dixon_coles_params(train=train, valid=valid, scale_grid=[.8, 1., 1.2],
+                                   rho_grid=[-.1, 0., .1], max_goals=2)
+    assert result["scale"] == expected_scale
+    assert result["rho"] == expected_rho
+    assert result["valid_exact_score_log_loss"] == pytest.approx(expected_loss, abs=1e-12)
+    assert math.isfinite(result["train_exact_score_log_loss"])
+
+
+def test_vectorized_fit_keeps_first_candidate_for_identical_probabilities():
+    # Fora das quatro celulas DC, com o mesmo scale, rho nao altera o LL.
+    train = [ScoreFitSample("t", datetime(2024, 1, 1, tzinfo=timezone.utc), 1., 1., 2, 2)]
+    valid = [ScoreFitSample("v", datetime(2025, 1, 1, tzinfo=timezone.utc), 1., 1., 2, 2)]
+    result = fit_dixon_coles_params(train=train, valid=valid, scale_grid=[1.], rho_grid=[.1, 0., -.1])
+    assert result["rho"] == .1

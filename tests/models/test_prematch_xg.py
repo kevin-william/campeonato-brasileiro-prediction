@@ -575,6 +575,10 @@ def test_bundle_round_trip_preserves_predictions_and_schema_without_pickle(
     assert not any(p.suffix in {".pkl", ".pickle", ".joblib"} for p in bundle_dir.iterdir())
 
     loaded_model, loaded_meta = load_prematch_xg_bundle(bundle_dir)
+    with pytest.raises(RuntimeError, match="congelado"):
+        model.fit(X_dev, yh, ya)
+    with pytest.raises(RuntimeError, match="congelado"):
+        loaded_model.fit(X_dev, yh, ya)
     assert loaded_meta.frozen is True
     assert loaded_meta.cutoff_hours == 24
     assert loaded_meta.feature_schema_hash == feat_meta.schema_hash

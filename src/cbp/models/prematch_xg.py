@@ -304,6 +304,7 @@ class PreMatchXGRegressor:
         self._feature_columns: tuple[str, ...] = ()
         self._transformed_columns: tuple[str, ...] = ()
         self._fitted: bool = False
+        self._fit_locked: bool = False
 
     @property
     def is_fitted(self) -> bool:
@@ -313,6 +314,13 @@ class PreMatchXGRegressor:
     def feature_columns(self) -> tuple[str, ...]:
         return self._feature_columns
 
+    def freeze(self) -> PreMatchXGRegressor:
+        """Bloqueia refit do modelo e de seu preprocessador apos congelamento."""
+        if not self._fitted:
+            raise RuntimeError("P3 precisa estar ajustado antes de congelar.")
+        self._fit_locked = True
+        return self
+
     def fit(
         self,
         X_train: pd.DataFrame,
@@ -320,6 +328,8 @@ class PreMatchXGRegressor:
         y_away: Sequence[float] | np.ndarray,
     ) -> PreMatchXGRegressor:
         """Ajusta preprocessador e dois regressores (mandante/visitante) somente no treino."""
+        if self._fit_locked:
+            raise RuntimeError("Bundle P3 congelado: refit proibido.")
         if len(X_train) == 0:
             raise ValueError("X_train nao pode ser vazio para ajustar PreMatchXGRegressor.")
         validate_no_forbidden_prematch_columns(list(X_train.columns))
@@ -433,6 +443,7 @@ class PreMatchXGRegressor:
         )
         model_state = {
             "xgb_params": self.xgb_params,
+            "frozen": self._fit_locked,
             "feature_columns": list(self._feature_columns),
             "transformed_columns": list(self._transformed_columns),
         }
@@ -471,6 +482,7 @@ class PreMatchXGRegressor:
         model._feature_columns = tuple(str(c) for c in model_state["feature_columns"])
         model._transformed_columns = tuple(str(c) for c in model_state["transformed_columns"])
         model._fitted = True
+        model._fit_locked = bool(model_state.get("frozen", False))
         return model
 
 
@@ -1128,6 +1140,8 @@ def save_prematch_xg_bundle(
 ) -> Path:
     """Persiste bundle completo P3 sem pickle (`.ubj` + `.json`)."""
     out_dir = Path(bundle_dir)
+    if metadata.frozen:
+        model.freeze()
     model.save(out_dir)
     (out_dir / "bundle_manifest.json").write_text(
         json.dumps(metadata.to_dict(), indent=2, sort_keys=True, ensure_ascii=False),
@@ -1143,7 +1157,10 @@ def load_prematch_xg_bundle(
     in_dir = Path(bundle_dir)
     model = PreMatchXGRegressor.load(in_dir)
     manifest = json.loads((in_dir / "bundle_manifest.json").read_text(encoding="utf-8"))
-    return model, PreMatchXGBundleMetadata.from_dict(manifest)
+    metadata = PreMatchXGBundleMetadata.from_dict(manifest)
+    if metadata.frozen:
+        model.freeze()
+    return model, metadata
 
 
 def predict_with_p3_bundle(
