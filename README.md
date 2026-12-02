@@ -194,6 +194,25 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m cbp.models.tuning --model dnn --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 ```
 
+## Modelo P3: xG pré-jogo (`cbp.models.prematch_xg`, etapa 18)
+
+- **Regressor dual-output não negativo (`src/cbp/models/prematch_xg.py`):** `PreMatchXGRegressor` ajusta dois regressores XGBoost (mandante e visitante) com `TabularFeaturePreprocessor` ajustado estritamente no treino, emitindo duas saídas estritamente não negativas (`xg_home_pred >= 0`, `xg_away_pred >= 0`) exclusivamente a partir de features pré-jogo em `T-24h` (`FeatureStore`). Colunas pós-jogo, alvos realizados, odds de fechamento e xG previsto circular são rejeitados (`PreMatchXGSchemaError`).
+- **Alvos OOF versionados e portão de viabilidade (`src/cbp/models/train_prematch_xg.py`):** o alvo supervisionado (`PreMatchXGTarget`) exige estritamente `is_oof=True` e proveniência válida (`xg_model_version`, `xg_cutoff <= kickoff_utc`) gerada pela etapa 09. Partidas sem alvo OOF válido ou quarentenadas pelo parser são excluídas e contabilizadas em `TargetCoverageReport` — nunca preenchidas com xG in-sample. Sem alvos OOF suficientes ou sem splits walk-forward viáveis, o treino é bloqueado (`PreMatchXGFeasibilityError`). A temporada `2026` (`final_test_seasons`) é estritamente bloqueada no modo de desenvolvimento (`FinalTestLeakageError`).
+- **Walk-forward interno, baselines e estratificação:** `run_prematch_xg_walk_forward(...)` executa seleção interna temporal de hiperparâmetros estritamente dentro do treino de cada dobra externa (`<= 2025`), comparando MAE e RMSE por lado (mandante e visitante) contra `TrainHistoricalXGBaseline` ajustado apenas no treino, estratificado por cobertura do alvo (`both_sides_with_shots`, `single_side_with_shots`, `zero_valid_shots`) e por temporada.
+- **Bundle congelado sem pickle e inferência futura:** `save_prematch_xg_bundle(...)` / `load_prematch_xg_bundle(...)` persistem `home_booster.ubj`, `away_booster.ubj`, `preprocessor_state.json`, `model_state.json` e `bundle_manifest.json` (`feature_schema_hash`, `cutoff_hours`, `xg_target_model_version`, `frozen`, versões). `predict_with_p3_bundle(...)` aceita partidas futuras sem chutes, escalação oficial ou resultado (`TargetMatchSpec`) e valida `cutoff_hours` e `feature_schema_hash`.
+- **Diagnósticos separados (R18, PLANO §4.1.3):**
+  1. **Criação de chances (`compute_chance_creation_diagnostics`):** `xg_pred - xg_realized` (desvio entre expectativa pré-jogo de P3 e xG realizado pós-jogo).
+  2. **Conversão (`compute_conversion_diagnostics`):** `goals - xg_realized` (diferença entre gols marcados e xG realizado, mantido estritamente separado da criação de chances e sem inferência causal).
+- **Limites P3:** a qualidade do alvo P3 depende diretamente da cobertura e calibração do modelo auxiliar de xG por chute (etapa 09); partidas sem alvo OOF válido permanecem fora do treino até que haja cobertura OOF histórica.
+
+```powershell
+# Validar cobertura OOF sem treinar (dry-run, bloqueia 2026)
+.venv/Scripts/python -m cbp.models.train_prematch_xg --db-path data/cbp.db --xg-model-version xg_v1 --dry-run
+
+# Treino walk-forward dev (<= 2025) e exportacao do bundle congelado P3 + dev_manifest.json
+.venv/Scripts/python -m cbp.models.train_prematch_xg --db-path data/cbp.db --artifacts-dir artifacts/p3_prematch_xg --xg-model-version xg_v1
+```
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -210,6 +229,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/models/test_xgboost.py -v
 .venv/Scripts/python -m pytest tests/models/test_dnn.py -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
+.venv/Scripts/python -m pytest tests/models/test_prematch_xg.py -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.xg --check --sample
 .venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json

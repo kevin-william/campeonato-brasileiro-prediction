@@ -1,4 +1,4 @@
-"""Modulo de modelos preditivos (P1 H/D/A), tuning temporal e serializacao (R12+)."""
+"""Modulo de modelos preditivos (P1 H/D/A, P3 xG pre-jogo), tuning temporal e serializacao (R12+)."""
 
 from cbp.models.base import (
     CANONICAL_CLASSES,
