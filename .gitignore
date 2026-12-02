@@ -10,6 +10,7 @@ dist/
 
 # Ambiente virtual
 .venv/
+.venv-*/
 venv/
 env/
 
@@ -19,12 +20,21 @@ cache/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.parquet
 *.duckdb
+*.log
+logs/
 
 # Chaves de API - nunca versionar
 .env
 .env.*
+!.env.example
 *.key
 secrets/
 
