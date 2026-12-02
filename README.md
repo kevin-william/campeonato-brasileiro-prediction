@@ -161,6 +161,19 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - **Particionamento versionado** (`config/temporal_splits.json` + `cbp.eval.walk_forward`): desenvolvimento `2022–2025` (warmup opcional `2012–2021` para xG auxiliar), últimos `20%` ordenados de `2025` reservados à calibração P1 sem dividir horários simultâneos, teste `2026` congelado e excluído de OOF/tuning/calibração. Dobras externas (OOF) e internas (tuning) ordenam por `kickoff_utc` real (nunca por `rodada`), aplicam gap padrão de `7` dias e expõem `train_cutoff_utc`, `auxiliary_xg_cutoff_utc` e `preprocessor_train_ids`.
 - **Métricas, baselines e auditoria de vazamento** (`cbp.eval.metrics`, `cbp.eval.leakage`): Log-Loss multiclasse (`H/D/A`), Brier multiclasse (`sum_c (p_c - y_c)^2`, uniforme = `2/3`), Top-label ECE com 10 bins fixos uniformes em `[0, 1]`, acurácia e recall por classe (`D`). Normaliza `1/odds` removendo overround (vetor bruto `1/odds` é rejeitado pelas métricas e serve apenas para auditoria de margem). Reporta universo global + interseção pareada com odds, cobertura e aviso de horizonte retrospectivo. Inclui baseline de frequências do treino, baseline neutro de médias de gols (Poisson) compartilhado com P2, testes de invariância temporal (mutação do futuro e do resultado atual), `FitCutoffAuditor` e controle auxiliar de permutação do alvo.
 
+## Modelo de xG realizado por chute (`cbp.xg`, etapa 09)
+
+- **Features estritamente pré-desfecho (`src/cbp/xg/features.py`):** `build_shot_features(...)` extrai exclusivamente descritores disponíveis antes do chute (`zone` one-hot, `body_kind` one-hot, `distance_bucket`, `is_first_half`, `minuto_missing`, `score_state` reconstruído estritamente de eventos válidos anteriores na `ordem` real — inclusive no mesmo minuto —, `is_penalty` e `is_header`). Proíbe colunas pós-desfecho (`result`, `xg_shot`, `var_overturned`, `is_big_chance`, `placar_m`, `placar_v`, `raw_text`). `audit_optional_shot_descriptors(...)` audita `assisted` exclusivamente no treino e descarta o campo se houver presença condicionada ao rótulo.
+- **Modelo, calibração e agregação (`src/cbp/xg/model.py`):** `ShotXGModel` usa XGBoost binário (`binary:logistic`, `eval_metric="logloss"`) sobre chutes ofensivos válidos (excluindo gols contra, chutes anulados por VAR e partidas em quarentena), com calibração pós-hoc (`isotonic` ou `temperature`) ajustada em bloco temporal anterior separado do treino base e do bloco previsto. `aggregate_match_xg(...)` agrega `xg_team` (= soma exata de probabilidades em `[0, n_valid_shots]`), `xg_diff` (`home - away`) e `xg_chain` acumulado por temporada, com comparação contra `TrainGoalRateBaseline` (Log-Loss/Brier/ECE por chute) e `TrainTeamGoalAverageBaseline` (MAE agregado por time-partida). Bundles são serializados sem pickle (`xgb_booster.ubj` + `model_state.json` + `bundle_manifest.json`).
+- **Treino OOF temporal, regimes congelados (§14) e CLI (`src/cbp/xg/train.py`):**
+  - `generate_temporal_oof_xg(...)` usa `WalkForwardHarness` (etapa 11), bloqueia `2026` no modo de desenvolvimento, aplica gates operacionais por split (ambas as classes em treino base e calibração, cobertura mínima configurável) e marca/exclui períodos sem aquecimento suficiente sem jamais preencher com previsões in-sample.
+  - `train_frozen_xg_bundle(...)` gera os dois regimes congelados da §14 (`pre_p1_calibration`, estritamente anterior ao bloco reservado de calibração P1; e `full_dev_2025`, até o fim de 2025 sem tocar 2026). A persistência no SQLite mantém `is_oof=True` e `is_oof=False` em linhas separadas sem sobrescrever o histórico OOF.
+
+```powershell
+# Treino OOF temporal de desenvolvimento e exportacao dos bundles congelados (bloqueia 2026)
+.venv/Scripts/python -m cbp.xg.train --db-path data/cbp.db --artifacts-dir artifacts/xg --calibration-method isotonic --persist
+```
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -172,7 +185,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/sources/espn/ -v
 .venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/mapping/ tests/ingest/ tests/sources/api_futebol/ -v
-.venv/Scripts/python -m pytest tests/xg/test_parser.py -v
+.venv/Scripts/python -m pytest tests/xg/ -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.xg --check --sample
