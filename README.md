@@ -186,12 +186,14 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - **Contrato base (`src/cbp/models/base.py`):** `BaseMatchModel` (`fit`, `predict_proba`, `save`, `load`) impõe ordem canônica `("H", "D", "A")`, validação de probabilidades somando `1.0` e `ModelArtifactMetadata` com `feature_schema`, `schema_hash`, `model_version`, `cutoff_utc`, `cutoff_hours`, `xg_model_version` e `preprocessor_state`.
 - **XGBoost multiclasse (`src/cbp/models/xgboost_model.py`):** `XGBoostMatchModel` (`objective="multi:softprob"`, `num_class=3`, `eval_metric="mlogloss"`) ajusta `TabularFeaturePreprocessor` estritamente no treino e persiste sem pickle (`xgb_booster.ubj` + `model_manifest.json`).
 - **DNN tabular PyTorch (`src/cbp/models/dnn_model.py`, etapa 13):** `TabularDNNModel` implementa MLP de `2–4` camadas ocultas (`Linear -> BatchNorm1d -> ReLU -> Dropout`, L2 `weight_decay` via `AdamW`), retornando `logits` brutos no `forward()` para `CrossEntropyLoss` e aplicando `softmax` somente em `predict_proba()` sob `eval()` + `torch.no_grad()`. Ajusta imputador de mediana + `StandardScaler` (`TabularFeaturePreprocessor(standardize=True)`) exclusivamente no treino e serializa pesos (`dnn_weights.pt`, `weights_only=True`) + manifesto JSON com o estado do preprocessador. Early stopping usa apenas a cauda interna do split de treino. CPU é obrigatório (`device="cpu"` padrão; GPU opcional via `device="auto" | "cuda"`); reproducibilidade em CPU com seed fixada tem tolerância documentada `DNN_REPRODUCIBILITY_ATOL = 1e-5` (sem exigir igualdade bit a bit entre CPU e GPU).
+- **LSTM sequencial PyTorch (`src/cbp/models/lstm_model.py`, etapa 14):** `SequenceLSTMModel` (`SequenceLSTMNet`, `nn.LSTM` puro com `1–2` camadas, `batch_first=True`, `dropout` inter-camadas apenas quando `num_layers > 1`, sem argumentos Keras) processa tensores `(n_matches, k, 2 * F)` com `pack_padded_sequence` para selecionar o último timestep válido e vetor explícito de cobertura `[home_len / k, away_len / k]` (suportando `length == 0` sem inventar jogos). `SequentialFeatureScaler` ignora estritamente padding no `fit()` e é serializado junto aos pesos (`lstm_weights.pt`, `weights_only=True`, `LSTM_REPRODUCIBILITY_ATOL = 1e-5`). Inclui ablação de ordem (`ablate_sequence_order`, `run_lstm_order_ablation`) comparando LSTM ordenada vs. sem ordem vs. XGBoost nas mesmas dobras walk-forward.
 - **Tuning Bayesiano aninhado (`src/cbp/models/tuning.py`):** `tune_on_inner_folds(...)` e `run_nested_temporal_oof(...)` fornecem interface comum Optuna (orçamento inicial `20` trials com tempo decorrido registrado) reutilizável por XGBoost, DNN e LSTM. A busca executa exclusivamente nas dobras internas estritamente anteriores a cada bloco OOF externo, sem consultar rótulos OOF, bloco reservado de calibração P1 ou teste final `2026`.
 
 ```powershell
 # Treino OOF aninhado com tuning Optuna em modo de desenvolvimento (bloqueia 2026)
 .venv/Scripts/python -m cbp.models.tuning --model xgboost --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 .venv/Scripts/python -m cbp.models.tuning --model dnn --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
+.venv/Scripts/python -m cbp.models.tuning --model lstm --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 ```
 
 ## Modelo P3: xG pré-jogo (`cbp.models.prematch_xg`, etapa 18)
@@ -228,6 +230,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/features/ -v
 .venv/Scripts/python -m pytest tests/models/test_xgboost.py -v
 .venv/Scripts/python -m pytest tests/models/test_dnn.py -v
+.venv/Scripts/python -m pytest tests/models/test_lstm.py -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/models/test_prematch_xg.py -v
 .venv/Scripts/python -m pytest tests/ -v

@@ -47,6 +47,11 @@ from cbp.features.store import FeatureStore, FeatureStoreConfig
 from cbp.features.tabular import TargetMatchSpec
 from cbp.models.base import BaseMatchModel, match_result_label
 from cbp.models.dnn_model import TabularDNNModel, dnn_search_space
+from cbp.models.lstm_model import (
+    SequenceLSTMModel,
+    lstm_search_space,
+    subset_sequential_dataset,
+)
 from cbp.models.xgboost_model import XGBoostMatchModel, xgboost_search_space
 from cbp.store import SQLiteDatabase, StoreRepository
 
@@ -442,7 +447,7 @@ def main(
     model_type: str = typer.Option(
         "xgboost",
         "--model",
-        help="Modelo base a otimizar em desenvolvimento: 'xgboost' ou 'dnn'.",
+        help="Modelo base a otimizar em desenvolvimento: 'xgboost', 'dnn' ou 'lstm'.",
     ),
     develop: bool = typer.Option(
         True,
@@ -478,8 +483,8 @@ def main(
             "Avaliacao final (2026) e bloqueada nesta CLI; use --develop (avaliacao final ocorre na etapa 19)."
         )
     norm_model = model_type.strip().lower()
-    if norm_model not in ("xgboost", "dnn"):
-        raise typer.BadParameter("model deve ser 'xgboost' ou 'dnn'.")
+    if norm_model not in ("xgboost", "dnn", "lstm"):
+        raise typer.BadParameter("model deve ser 'xgboost', 'dnn' ou 'lstm'.")
 
     cfg = load_config()
     resolved_db = db_path or cfg.db_path
@@ -537,32 +542,59 @@ def main(
         records.append(TemporalMatchRecord(match_id=mid, season=season, kickoff_utc=ko_utc))
         labels_by_id[mid] = match_result_label(int(r["placar_m"]), int(r["placar_v"]))
 
-    tabular_df, meta = store.build_tabular(targets)
+    if norm_model == "lstm":
+        seq_dataset, meta = store.build_sequences(targets)
 
-    def fold_data_builder(
-        train_ids: tuple[str, ...],
-        val_ids: tuple[str, ...],
-        _cutoff: datetime,
-    ) -> tuple[pd.DataFrame, list[str], pd.DataFrame, list[str]]:
-        X_tr = tabular_df.loc[list(train_ids)]
-        y_tr = [labels_by_id[mid] for mid in train_ids]
-        X_va = tabular_df.loc[list(val_ids)]
-        y_va = [labels_by_id[mid] for mid in val_ids]
-        return X_tr, y_tr, X_va, y_va
+        def fold_data_builder(
+            train_ids: tuple[str, ...],
+            val_ids: tuple[str, ...],
+            _cutoff: datetime,
+        ) -> tuple[Any, list[str], Any, list[str]]:
+            return (
+                subset_sequential_dataset(seq_dataset, train_ids),
+                [labels_by_id[mid] for mid in train_ids],
+                subset_sequential_dataset(seq_dataset, val_ids),
+                [labels_by_id[mid] for mid in val_ids],
+            )
 
-    if norm_model == "xgboost":
-        factory: ModelFactory = lambda params: XGBoostMatchModel(
-            hyperparameters={**params, "random_state": seed}
-        )
-        space: SearchSpaceFn = xgboost_search_space
-        defaults: dict[str, Any] = {"random_state": seed}
-    else:
-        factory = lambda params: TabularDNNModel(
+        factory: ModelFactory = lambda params: SequenceLSTMModel(
             hyperparameters={**params, "random_state": seed},
             device=device,
         )
-        space = dnn_search_space
-        defaults = {"random_state": seed}
+        space: SearchSpaceFn = lambda trial: lstm_search_space(
+            trial, max_sequence_length=seq_dataset.shape[1]
+        )
+        defaults: dict[str, Any] = {"random_state": seed}
+        tabular_df = None
+    else:
+        tabular_df, meta = store.build_tabular(targets)
+
+        def fold_data_builder(
+            train_ids: tuple[str, ...],
+            val_ids: tuple[str, ...],
+            _cutoff: datetime,
+        ) -> tuple[Any, list[str], Any, list[str]]:
+            assert tabular_df is not None
+            X_tr = tabular_df.loc[list(train_ids)]
+            y_tr = [labels_by_id[mid] for mid in train_ids]
+            X_va = tabular_df.loc[list(val_ids)]
+            y_va = [labels_by_id[mid] for mid in val_ids]
+            return X_tr, y_tr, X_va, y_va
+
+        if norm_model == "xgboost":
+            factory = lambda params: XGBoostMatchModel(
+                hyperparameters={**params, "random_state": seed}
+            )
+            space = xgboost_search_space
+            defaults = {"random_state": seed}
+        else:
+            factory = lambda params: TabularDNNModel(
+                hyperparameters={**params, "random_state": seed},
+                device=device,
+            )
+            space = dnn_search_space
+            defaults = {"random_state": seed}
+        seq_dataset = None
 
     oof_res = run_nested_temporal_oof(
         records=records,
@@ -583,8 +615,13 @@ def main(
         dev_pool_ids = [r.match_id for r in part.development_oof_pool]
         last_best = oof_res.fold_results[-1].tuning.best_params
         final_dev_model = factory(last_best)
+        fit_X: Any = (
+            subset_sequential_dataset(seq_dataset, dev_pool_ids)
+            if seq_dataset is not None
+            else tabular_df.loc[dev_pool_ids]  # type: ignore[union-attr]
+        )
         final_dev_model.fit(
-            tabular_df.loc[dev_pool_ids],
+            fit_X,
             [labels_by_id[mid] for mid in dev_pool_ids],
             cutoff_utc=max(r.kickoff_utc for r in part.development_oof_pool).isoformat(),
             schema_hash=meta.schema_hash,
