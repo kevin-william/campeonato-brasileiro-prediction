@@ -27,9 +27,11 @@ from typing import Any, Literal, Protocol
 
 import numpy as np
 import pandas as pd
-from sklearn.isotonic import IsotonicRegression
+import torch
+import torch.nn.functional as F
 from xgboost import XGBClassifier
 
+from cbp.gpu import assert_xgb_cuda, cuda_xgb_params, require_cuda
 from cbp.domain import Shot, ShotResult
 from cbp.xg.features import (
     ShotFeatureAuditReport,
@@ -57,6 +59,7 @@ DEFAULT_XGB_PARAMS: dict[str, Any] = {
     "random_state": 42,
     "n_jobs": 1,
     "tree_method": "hist",
+    "device": "cuda",
 }
 
 
@@ -111,6 +114,55 @@ def _logit(probs: np.ndarray, eps: float = 1e-7) -> np.ndarray:
     return np.log(p / (1.0 - p))
 
 
+def fit_isotonic_cuda(p: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """PAVA ponderada em CUDA; empates de x sao agregados antes da projecao.
+
+    Cada rodada une simultaneamente corridas de blocos adjacentes violadores;
+    medias, pesos e atualizacoes permanecem na GPU. Somente os limiares finais
+    retornam para CPU para serializacao. Guardar todos os x distintos preserva
+    a interpolacao inclusive nas extremidades de patamares constantes.
+    """
+    require_cuda()
+    x_t = torch.as_tensor(p, dtype=torch.float64, device="cuda")
+    y_t = torch.as_tensor(y, dtype=torch.float64, device="cuda")
+    if x_t.ndim != 1 or len(x_t) == 0 or y_t.shape != x_t.shape:
+        raise ValueError("PAVA exige vetores nao vazios e de mesmo tamanho.")
+    order = torch.argsort(x_t, stable=True)
+    xs, inverse, counts = torch.unique_consecutive(x_t[order], return_inverse=True, return_counts=True)
+    weights = counts.to(torch.float64)
+    sums = torch.zeros_like(xs).scatter_add_(0, inverse, y_t[order])
+    means = sums / weights
+    spans = torch.ones(len(xs), dtype=torch.long, device="cuda")
+    while len(means) > 1:
+        violations = means[:-1] > means[1:]
+        if not bool(violations.any().item()):
+            break
+        starts = torch.cat((torch.ones(1, dtype=torch.bool, device="cuda"), ~violations))
+        groups = starts.to(torch.long).cumsum(0) - 1
+        n_groups = int(groups[-1].item()) + 1
+        new_weights = torch.zeros(n_groups, dtype=torch.float64, device="cuda").scatter_add_(0, groups, weights)
+        new_sums = torch.zeros_like(new_weights).scatter_add_(0, groups, means * weights)
+        spans = torch.zeros(n_groups, dtype=torch.long, device="cuda").scatter_add_(0, groups, spans)
+        means, weights = new_sums / new_weights, new_weights
+    fitted = torch.repeat_interleave(means.clamp(0.0, 1.0), spans)
+    return xs.cpu().numpy(), fitted.cpu().numpy()
+
+
+def interpolate_isotonic_cuda(p: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+    """Interpolacao linear em CUDA com extrapolacao constante nas extremidades."""
+    require_cuda()
+    x_t = torch.as_tensor(xs, dtype=torch.float64, device="cuda")
+    y_t = torch.as_tensor(ys, dtype=torch.float64, device="cuda")
+    p_t = torch.as_tensor(p, dtype=torch.float64, device="cuda")
+    if len(x_t) == 1:
+        return y_t[0].expand_as(p_t).cpu().numpy()
+    p_t = p_t.clamp(x_t[0], x_t[-1])
+    hi = torch.searchsorted(x_t, p_t).clamp(1, len(x_t) - 1)
+    lo = hi - 1
+    out = y_t[lo] + (p_t - x_t[lo]) * (y_t[hi] - y_t[lo]) / (x_t[hi] - x_t[lo])
+    return out.clamp(0.0, 1.0).cpu().numpy()
+
+
 class TemperatureCalibrator:
     """Calibracao pos-hoc por temperatura em log-odds: sigmoid(logit(p) / T)."""
 
@@ -123,47 +175,34 @@ class TemperatureCalibrator:
     def fit(self, raw_probs: np.ndarray, y_true: np.ndarray) -> TemperatureCalibrator:
         p = _validate_binary_probs(raw_probs)
         y = _validate_binary_target(y_true, require_both_classes=True)
-        logits = _logit(p)
+        if len(p) != len(y):
+            raise ValueError("Quantidade de probabilidades diverge de y_true.")
+        require_cuda()
+        p_t = torch.as_tensor(p, dtype=torch.float64, device="cuda").clamp(1e-7, 1 - 1e-7)
+        logits = torch.logit(p_t)
+        y_t = torch.as_tensor(y, dtype=torch.float64, device="cuda")
+        raw_log_t = torch.zeros((), dtype=torch.float64, device="cuda", requires_grad=True)
+        optimizer = torch.optim.LBFGS([raw_log_t], max_iter=100, tolerance_grad=1e-10,
+                                      tolerance_change=1e-12, line_search_fn="strong_wolfe")
 
-        def nll(log_t: float) -> float:
-            t = math.exp(log_t)
-            cal_p = np.clip(_sigmoid(logits / t), 1e-15, 1.0 - 1e-15)
-            return float(-np.mean(y * np.log(cal_p) + (1 - y) * np.log(1.0 - cal_p)))
+        def closure() -> torch.Tensor:
+            optimizer.zero_grad()
+            temperature = (2.5 * raw_log_t.tanh()).exp()
+            loss = F.binary_cross_entropy_with_logits(logits / temperature, y_t)
+            loss.backward()
+            return loss
 
-        # Busca em grade seguida de refinamento por secao aurea (deterministico, sem deps extras)
-        grid = np.linspace(-2.5, 2.5, 51)
-        best_idx = int(np.argmin([nll(float(g)) for g in grid]))
-        lo = float(grid[max(0, best_idx - 1)])
-        hi = float(grid[min(len(grid) - 1, best_idx + 1)])
-
-        phi = (math.sqrt(5.0) - 1.0) / 2.0
-        c = hi - phi * (hi - lo)
-        d = lo + phi * (hi - lo)
-        fc = nll(c)
-        fd = nll(d)
-        for _ in range(40):
-            if fc < fd:
-                hi = d
-                d = c
-                fd = fc
-                c = hi - phi * (hi - lo)
-                fc = nll(c)
-            else:
-                lo = c
-                c = d
-                fc = fd
-                d = lo + phi * (hi - lo)
-                fd = nll(d)
-
-        best_log_t = 0.5 * (lo + hi)
-        self.temperature = float(math.exp(best_log_t))
+        optimizer.step(closure)
+        self.temperature = float((2.5 * raw_log_t.detach().tanh()).exp().item())
         self._fitted = True
         return self
 
     def transform(self, raw_probs: np.ndarray) -> np.ndarray:
         p = _validate_binary_probs(raw_probs)
-        logits = _logit(p)
-        return np.clip(_sigmoid(logits / self.temperature), 0.0, 1.0)
+        require_cuda()
+        p_t = torch.as_tensor(p, dtype=torch.float64, device="cuda").clamp(1e-7, 1 - 1e-7)
+        # Mantem o limite numerico historico dos bundles sem refit.
+        return torch.sigmoid((torch.logit(p_t) / self.temperature).clamp(-35.0, 35.0)).cpu().numpy()
 
     def to_dict(self) -> dict[str, Any]:
         return {"type": "temperature", "temperature": self.temperature}
@@ -198,10 +237,7 @@ class IsotonicCalibrator:
     def fit(self, raw_probs: np.ndarray, y_true: np.ndarray) -> IsotonicCalibrator:
         p = _validate_binary_probs(raw_probs)
         y = _validate_binary_target(y_true, require_both_classes=True)
-        iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip")
-        iso.fit(p, y.astype(np.float64))
-        self._x_thresholds = np.asarray(iso.X_thresholds_, dtype=np.float64)
-        self._y_thresholds = np.asarray(iso.y_thresholds_, dtype=np.float64)
+        self._x_thresholds, self._y_thresholds = fit_isotonic_cuda(p, y)
         return self
 
     def transform(self, raw_probs: np.ndarray) -> np.ndarray:
@@ -209,7 +245,7 @@ class IsotonicCalibrator:
             raise RuntimeError("IsotonicCalibrator precisa ser ajustado com fit() antes.")
         assert self._x_thresholds is not None and self._y_thresholds is not None
         p = _validate_binary_probs(raw_probs)
-        return np.clip(np.interp(p, self._x_thresholds, self._y_thresholds), 0.0, 1.0)
+        return interpolate_isotonic_cuda(p, self._x_thresholds, self._y_thresholds)
 
     def to_dict(self) -> dict[str, Any]:
         if not self.is_fitted:
@@ -249,7 +285,7 @@ class ShotXGModel:
             merged_params.update(dict(xgb_params))
         merged_params["objective"] = "binary:logistic"
         merged_params["eval_metric"] = "logloss"
-        self.xgb_params: dict[str, Any] = merged_params
+        self.xgb_params: dict[str, Any] = cuda_xgb_params(merged_params)
         self._clf: XGBClassifier = XGBClassifier(**self.xgb_params)
         self._calibrator: IsotonicCalibrator | TemperatureCalibrator | None = None
         self._feature_columns: tuple[str, ...] = ()
@@ -281,7 +317,9 @@ class ShotXGModel:
         self._feature_columns = tuple(str(c) for c in X_train.columns)
         X_arr = X_train.to_numpy(dtype=np.float64, copy=False)
         self._clf = XGBClassifier(**self.xgb_params)
+        require_cuda()
         self._clf.fit(X_arr, y)
+        assert_xgb_cuda(self._clf)
         self._base_fitted = True
         self._calibrator = None
         return self
@@ -292,6 +330,7 @@ class ShotXGModel:
             raise RuntimeError("ShotXGModel precisa ser ajustado com fit_base() antes.")
         if len(X) == 0:
             return np.asarray([], dtype=np.float64)
+        assert_xgb_cuda(self._clf)
         X_arr = self._align_features(X)
         raw = self._clf.predict_proba(X_arr)[:, 1]
         return np.clip(np.asarray(raw, dtype=np.float64), 0.0, 1.0)
@@ -353,7 +392,10 @@ class ShotXGModel:
         )
         model._feature_columns = tuple(state["feature_columns"])
         clf = XGBClassifier(**model.xgb_params)
+        require_cuda()
         clf.load_model(str(in_dir / "xgb_booster.ubj"))
+        clf.set_params(device="cuda")
+        assert_xgb_cuda(clf)
         model._clf = clf
         model._base_fitted = True
 

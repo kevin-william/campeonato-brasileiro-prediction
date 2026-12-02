@@ -978,13 +978,17 @@ def load_dataset_from_store(
     """Carrega partidas, chutes e IDs em quarentena diretamente do SQLite."""
     conn = repo.db.connect()
     excl = set(exclude_seasons)
-    allowed = set(allowed_seasons) if allowed_seasons is not None else None
+    allowed = {int(v) for v in allowed_seasons} if allowed_seasons is not None else None
+    season_sql = "1=1" if allowed is None else "season IN (" + (",".join(str(v) for v in sorted(allowed)) or "NULL") + ")"
+    if excl:
+        season_sql += " AND season NOT IN (" + ",".join(str(int(v)) for v in sorted(excl)) + ")"
+    allowed_ids_sql = f"SELECT id FROM matches WHERE {season_sql}"
 
     match_rows = conn.execute(
-        """
+        f"""
         SELECT id, season, data_hora, mandante_id, visitante_id, placar_m, placar_v, status
         FROM matches
-        WHERE data_hora IS NOT NULL
+        WHERE data_hora IS NOT NULL AND {season_sql}
         ORDER BY data_hora, id
         """
     ).fetchall()
@@ -1018,19 +1022,20 @@ def load_dataset_from_store(
     # Determina partidas em quarentena pelo ultimo parser_run por partida (e fonte se informada)
     if source is not None:
         pr_rows = conn.execute(
-            """
+            f"""
             SELECT match_id, status
             FROM parser_runs
-            WHERE source = ?
+            WHERE source = ? AND match_id IN ({allowed_ids_sql})
             ORDER BY processed_at ASC, run_id ASC
             """,
             (source,),
         ).fetchall()
     else:
         pr_rows = conn.execute(
-            """
+            f"""
             SELECT match_id, status
             FROM parser_runs
+            WHERE match_id IN ({allowed_ids_sql})
             ORDER BY processed_at ASC, run_id ASC
             """
         ).fetchall()

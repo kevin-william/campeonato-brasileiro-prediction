@@ -655,7 +655,7 @@ def main(
     xg_model_version: str | None = typer.Option(
         None, help="Versao de xG OOF no SQLite (ex: xg_xgb_v1_oof)."
     ),
-    device: str = typer.Option("cpu", "--device", help="Dispositivo PyTorch ('cpu', 'auto', 'cuda')."),
+    device: str = typer.Option("cuda", "--device", help="Dispositivo PyTorch CUDA obrigatorio ('cuda'; 'auto' exige CUDA)."),
     seed: int = typer.Option(42, help="Seed deterministica."),
 ) -> None:
     """Gera matriz OOF temporal aninhada de XGBoost, DNN e LSTM (bloqueia 2026)."""
@@ -680,14 +680,16 @@ def main(
     )
 
     conn = db.connect()
+    season_placeholders = ",".join("?" for _ in dev_seasons)
     rows = conn.execute(
-        """
+        f"""
         SELECT id, season, rodada, data_hora, mandante_id, visitante_id, placar_m, placar_v, status
         FROM matches
-        WHERE data_hora IS NOT NULL AND status = ? AND placar_m IS NOT NULL AND placar_v IS NOT NULL
+        WHERE season IN ({season_placeholders})
+          AND data_hora IS NOT NULL AND status = ? AND placar_m IS NOT NULL AND placar_v IS NOT NULL
         ORDER BY data_hora, id
         """,
-        (MatchStatus.FINALIZADO.value,),
+        (*dev_seasons, MatchStatus.FINALIZADO.value),
     ).fetchall()
 
     targets: list[TargetMatchSpec] = []

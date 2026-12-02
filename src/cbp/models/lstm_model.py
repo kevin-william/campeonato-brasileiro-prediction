@@ -14,12 +14,16 @@ Caracteristicas obrigatorias:
   posicoes de padding e serializado junto aos pesos (`lstm_weights.pt`, `weights_only=True`).
 - Suporte a ablacao de ordem (`ablate_sequence_order`, `run_lstm_order_ablation`) para
   comparacao empirica neutra entre LSTM ordenada, LSTM sem ordem e XGBoost tabular.
+- Windows: LSTM CUDA com duas camadas e dropout usa kernels ATen CUDA no forward
+  de treino/inferencia, evitando falha nativa de shutdown do cuDNN (0xC0000409).
 """
 
 from __future__ import annotations
 
 import copy
 import json
+import sys
+from contextlib import nullcontext
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -280,7 +284,17 @@ class SequenceLSTMNet(nn.Module):
             packed = nn.utils.rnn.pack_padded_sequence(
                 x_nz, lengths_nz, batch_first=True, enforce_sorted=False
             )
-            _, (h_n, _) = self.lstm(packed)
+            # Windows/cuDNN multilayer dropout can crash native shutdown after a
+            # successful CUDA backward (0xC0000409). Keep nn.LSTM and all tensors
+            # on CUDA, using ATen CUDA kernels for this affected backend path.
+            # Regression covers the actual child-process exit, not just outputs.
+            use_aten_cuda = (
+                sys.platform == "win32" and x.is_cuda
+                and self.num_layers > 1 and self.dropout > 0.0
+            )
+            backend = torch.backends.cudnn.flags(enabled=False) if use_aten_cuda else nullcontext()
+            with backend:
+                _, (h_n, _) = self.lstm(packed)
             h_last[nonzero_mask] = h_n[-1]
 
         combined = torch.cat([h_last, coverage], dim=1)
@@ -324,7 +338,7 @@ class SequenceLSTMModel(BaseMatchModel):
         self,
         *,
         hyperparameters: Mapping[str, Any] | None = None,
-        device: str = "cpu",
+        device: str = "cuda",
         model_version: str = "lstm_p1_v1",
     ) -> None:
         merged = dict(DEFAULT_LSTM_HYPERPARAMETERS)
@@ -588,7 +602,7 @@ class SequenceLSTMModel(BaseMatchModel):
         cls,
         artifact_dir: Path | str,
         *,
-        device: str = "cpu",
+        device: str = "cuda",
     ) -> SequenceLSTMModel:
         """Recarrega pesos (`weights_only=True`), scaler sequencial e metadados."""
         in_dir = Path(artifact_dir)
@@ -672,7 +686,7 @@ def run_lstm_order_ablation(
     ablation_mode: AblationMode = "shuffle",
     lstm_params: Mapping[str, Any] | None = None,
     xgb_params: Mapping[str, Any] | None = None,
-    device: str = "cpu",
+    device: str = "cuda",
     seed: int = 42,
     fit_auditor: FitCutoffAuditor | None = None,
 ) -> SequenceAblationResult:

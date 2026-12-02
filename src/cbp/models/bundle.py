@@ -146,7 +146,7 @@ def _infer_model_type(model: BaseMatchModel) -> str:
     return model.metadata.model_name
 
 
-def _load_base_model(model_type: str, model_dir: Path, *, device: str = "cpu") -> BaseMatchModel:
+def _load_base_model(model_type: str, model_dir: Path, *, device: str = "cuda") -> BaseMatchModel:
     if model_type == "xgboost":
         return XGBoostMatchModel.load(model_dir)
     if model_type == "dnn":
@@ -253,7 +253,7 @@ class P1EnsembleBundle:
         return out_dir
 
     @classmethod
-    def load(cls, artifact_dir: Path | str, *, device: str = "cpu") -> P1EnsembleBundle:
+    def load(cls, artifact_dir: Path | str, *, device: str = "cuda") -> P1EnsembleBundle:
         """Recarrega bundle completo sem pickle e sem retreinamento."""
         in_dir = Path(artifact_dir)
         manifest_raw = json.loads((in_dir / "bundle_manifest.json").read_text(encoding="utf-8"))

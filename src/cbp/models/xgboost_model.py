@@ -12,6 +12,7 @@ import optuna
 import pandas as pd
 from xgboost import XGBClassifier
 
+from cbp.gpu import assert_xgb_cuda, cuda_xgb_params, require_cuda
 from cbp.eval.metrics import encode_labels
 from cbp.features.tabular import TabularFeaturePreprocessor
 from cbp.models.base import (
@@ -37,6 +38,7 @@ DEFAULT_XGB_MATCH_PARAMS: dict[str, Any] = {
     "random_state": 42,
     "n_jobs": 1,
     "tree_method": "hist",
+    "device": "cuda",
 }
 
 
@@ -71,7 +73,7 @@ class XGBoostMatchModel(BaseMatchModel):
         merged["num_class"] = 3
         merged["eval_metric"] = "mlogloss"
 
-        self._hyperparameters: dict[str, Any] = merged
+        self._hyperparameters: dict[str, Any] = cuda_xgb_params(merged)
         self._add_missing_indicators: bool = bool(add_missing_indicators)
         self._default_version: str = model_version
         self._preprocessor: TabularFeaturePreprocessor = TabularFeaturePreprocessor(
@@ -120,6 +122,7 @@ class XGBoostMatchModel(BaseMatchModel):
                 f"Treino do XGBoostMatchModel exige todas as 3 classes H/D/A; presentes: {sorted(present)}."
             )
 
+        require_cuda()
         # Ajusta preprocessador estritamente no split de treino
         self._preprocessor = TabularFeaturePreprocessor(
             standardize=False,
@@ -129,6 +132,7 @@ class XGBoostMatchModel(BaseMatchModel):
 
         self._clf = XGBClassifier(**self._hyperparameters)
         self._clf.fit(X_proc.to_numpy(dtype=np.float64, copy=False), y_idx)
+        assert_xgb_cuda(self._clf)
 
         feature_schema = tuple(str(c) for c in X.columns)
         resolved_hash = schema_hash or compute_model_schema_hash(
@@ -161,6 +165,7 @@ class XGBoostMatchModel(BaseMatchModel):
         if not isinstance(X, pd.DataFrame) or len(X) == 0:
             raise ValueError("X deve ser pd.DataFrame nao vazio na predicao.")
 
+        assert_xgb_cuda(self._clf)
         X_proc = self._preprocessor.transform(X)
         raw = self._clf.predict_proba(X_proc.to_numpy(dtype=np.float64, copy=False))
         return self.normalize_and_validate_proba(raw)
@@ -194,7 +199,10 @@ class XGBoostMatchModel(BaseMatchModel):
         )
         model._preprocessor = TabularFeaturePreprocessor.from_dict(meta.preprocessor_state)
         clf = XGBClassifier(**model._hyperparameters)
+        require_cuda()
         clf.load_model(str(in_dir / "xgb_booster.ubj"))
+        clf.set_params(device="cuda")
+        assert_xgb_cuda(clf)
         model._clf = clf
         model._metadata = meta
         model._fitted = True

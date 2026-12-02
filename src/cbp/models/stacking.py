@@ -24,7 +24,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
+import torch
+import torch.nn.functional as F
 
 from cbp.domain import MarketOdds
 from cbp.eval.metrics import (
@@ -40,6 +41,7 @@ from cbp.eval.metrics import (
 )
 from cbp.eval.walk_forward import TemporalSplitError
 from cbp.models.base import CANONICAL_CLASSES
+from cbp.models.dnn_model import resolve_torch_device
 from cbp.models.oof import hash_match_ids, prob_columns_for_model
 
 DEFAULT_C_GRID: tuple[float, ...] = (0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
@@ -65,10 +67,23 @@ _ALLOWED_OOF_META_COLS: frozenset[str] = frozenset(
 )
 
 
-def _softmax(logits: np.ndarray) -> np.ndarray:
-    shifted = logits - np.max(logits, axis=1, keepdims=True)
-    exp = np.exp(shifted)
-    return exp / np.sum(exp, axis=1, keepdims=True)
+def _cuda_tensor(values: np.ndarray) -> torch.Tensor:
+    return torch.as_tensor(values, dtype=torch.float64, device=resolve_torch_device("cuda"))
+
+
+def _cuda_logistic_predict(X: np.ndarray, coef: np.ndarray, intercept: np.ndarray) -> np.ndarray:
+    with torch.no_grad():
+        logits = _cuda_tensor(X) @ _cuda_tensor(coef).T + _cuda_tensor(intercept)
+        return torch.softmax(logits, dim=1).cpu().numpy()
+
+
+@dataclass(frozen=True)
+class _CudaLogisticFit:
+    coef_: np.ndarray
+    intercept_: np.ndarray
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        return _cuda_logistic_predict(X, self.coef_, self.intercept_)
 
 
 def extract_oof_probability_matrix(
@@ -289,15 +304,35 @@ class StackedEnsemble:
             "non_causal_note": NON_CAUSAL_COEFFICIENTS_NOTE,
         }
 
-    def _fit_logreg(self, X: np.ndarray, y_idx: np.ndarray, c_val: float) -> LogisticRegression:
-        clf = LogisticRegression(
-            C=float(c_val),
-            solver="lbfgs",
-            max_iter=1000,
-            random_state=self._seed,
+    def _fit_logreg(self, X: np.ndarray, y_idx: np.ndarray, c_val: float) -> _CudaLogisticFit:
+        """Minimiza NLL multinomial + L2 exclusivamente em CUDA, sem penalizar intercepto.
+
+        A escala CE(mean) + ||W||²/(2*C*N) preserva a parametrizacao de C do
+        estimador multinomial anterior. Inicializacao zero torna o problema
+        convexo deterministico sem consumir o estado aleatorio dos modelos base.
+        """
+        if not np.isfinite(c_val) or c_val <= 0:
+            raise ValueError("C deve ser finito e positivo.")
+        x_t = _cuda_tensor(X)
+        y_t = torch.as_tensor(y_idx, dtype=torch.long, device=x_t.device)
+        coef = torch.zeros((3, X.shape[1]), dtype=torch.float64, device=x_t.device, requires_grad=True)
+        intercept = torch.zeros(3, dtype=torch.float64, device=x_t.device, requires_grad=True)
+        optimizer = torch.optim.LBFGS(
+            [coef, intercept], max_iter=500, tolerance_grad=1e-8,
+            tolerance_change=1e-12, line_search_fn="strong_wolfe",
         )
-        clf.fit(X, y_idx)
-        return clf
+
+        def closure() -> torch.Tensor:
+            optimizer.zero_grad()
+            loss = F.cross_entropy(x_t @ coef.T + intercept, y_t)
+            loss = loss + coef.square().sum() / (2.0 * float(c_val) * len(X))
+            if not torch.isfinite(loss):
+                raise ValueError("Otimizacao CUDA do stacking produziu perda nao finita.")
+            loss.backward()
+            return loss
+
+        optimizer.step(closure)
+        return _CudaLogisticFit(coef.detach().cpu().numpy(), intercept.detach().cpu().numpy())
 
     def fit(
         self,
@@ -373,8 +408,7 @@ class StackedEnsemble:
                 raise ValueError(
                     f"Matriz de entrada deve ter shape (N, {3 * len(self._model_names)}); recebido {X.shape}."
                 )
-        logits = X @ self._coef.T + self._intercept
-        probs = _softmax(logits)
+        probs = _cuda_logistic_predict(X, self._coef, self._intercept)
         return validate_probabilities(probs, n_expected=len(X), atol=1e-6)
 
     def to_dict(self) -> dict[str, Any]:
@@ -382,6 +416,8 @@ class StackedEnsemble:
             raise RuntimeError("StackedEnsemble nao ajustado.")
         return {
             "type": "stacked_logistic_multinomial",
+            "solver": "torch_lbfgs_float64",
+            "device": "cuda",
             "classes": list(CANONICAL_CLASSES),
             "model_names": list(self._model_names),
             "selected_c": self._selected_c,
@@ -437,7 +473,8 @@ class SimpleAverageEnsemble:
             X = np.asarray(X_or_df, dtype=np.float64)
         n_models = len(self._model_names)
         reshaped = X.reshape(len(X), n_models, 3)
-        probs = np.mean(reshaped, axis=1)
+        with torch.no_grad():
+            probs = _cuda_tensor(reshaped).mean(dim=1).cpu().numpy()
         return validate_probabilities(probs, n_expected=len(X), atol=1e-6)
 
 
@@ -486,7 +523,7 @@ class WeightedAverageEnsemble:
         y_idx = encode_labels(raw_y)
 
         n_models = len(self._model_names)
-        reshaped = X.reshape(len(X), n_models, 3)
+        reshaped = _cuda_tensor(X.reshape(len(X), n_models, 3))
         splits = build_meta_temporal_splits(
             oof_df,
             n_splits=self._n_temporal_splits,
@@ -501,8 +538,10 @@ class WeightedAverageEnsemble:
         for w in candidates:
             losses: list[float] = []
             for va_idx in eval_indices:
-                blended = np.tensordot(reshaped[va_idx], w, axes=([1], [0]))
-                losses.append(multiclass_log_loss(y_idx[va_idx], blended))
+                va_t = torch.as_tensor(va_idx, dtype=torch.long, device=reshaped.device)
+                blended = torch.einsum("nmc,m->nc", reshaped[va_t], _cuda_tensor(w))
+                target_t = torch.as_tensor(y_idx[va_idx], dtype=torch.long, device=reshaped.device)
+                losses.append(float(F.nll_loss(blended.clamp_min(1e-15).log(), target_t).item()))
             mean_loss = float(np.mean(losses))
             if mean_loss < best_loss:
                 best_loss = mean_loss
@@ -520,7 +559,8 @@ class WeightedAverageEnsemble:
             X = np.asarray(X_or_df, dtype=np.float64)
         n_models = len(self._model_names)
         reshaped = X.reshape(len(X), n_models, 3)
-        probs = np.tensordot(reshaped, self._weights, axes=([1], [0]))
+        with torch.no_grad():
+            probs = torch.einsum("nmc,m->nc", _cuda_tensor(reshaped), _cuda_tensor(self._weights)).cpu().numpy()
         return validate_probabilities(probs, n_expected=len(X), atol=1e-6)
 
     def to_dict(self) -> dict[str, Any]:

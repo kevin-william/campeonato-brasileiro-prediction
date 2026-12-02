@@ -461,9 +461,9 @@ def main(
         help="Orcamento de trials Optuna por dobra externa (padrao: 20).",
     ),
     device: str = typer.Option(
-        "cpu",
+        "cuda",
         "--device",
-        help="Dispositivo PyTorch para DNN ('cpu', 'auto' ou 'cuda').",
+        help="Dispositivo PyTorch CUDA obrigatorio para DNN/LSTM ('cuda'; 'auto' exige CUDA).",
     ),
     db_path: Path | None = typer.Option(None, help="Caminho do SQLite (padrao: CBP_DB_PATH)."),
     splits_config: Path = typer.Option(
@@ -506,14 +506,16 @@ def main(
     )
 
     conn = db.connect()
+    season_placeholders = ",".join("?" for _ in allowed_seasons)
     rows = conn.execute(
-        """
+        f"""
         SELECT id, season, rodada, data_hora, mandante_id, visitante_id, placar_m, placar_v, status
         FROM matches
-        WHERE data_hora IS NOT NULL AND status = ? AND placar_m IS NOT NULL AND placar_v IS NOT NULL
+        WHERE season IN ({season_placeholders})
+          AND data_hora IS NOT NULL AND status = ? AND placar_m IS NOT NULL AND placar_v IS NOT NULL
         ORDER BY data_hora, id
         """,
-        (MatchStatus.FINALIZADO.value,),
+        (*allowed_seasons, MatchStatus.FINALIZADO.value),
     ).fetchall()
 
     targets: list[TargetMatchSpec] = []

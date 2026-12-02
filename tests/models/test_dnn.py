@@ -1,4 +1,4 @@
-"""Testes offline rapidos (CPU) da DNN tabular PyTorch, scaler e tuning temporal (R13)."""
+"""Testes offline rapidos (CUDA) da DNN tabular PyTorch, scaler e tuning temporal (R13)."""
 
 from __future__ import annotations
 
@@ -70,14 +70,15 @@ def test_mlp_architecture_validation_and_raw_logits_for_crossentropy() -> None:
     with pytest.raises(ValueError, match="2 e 4"):
         TabularMLPNet(input_dim=8, hidden_dims=(64, 32, 32, 16, 16))
 
-    net = TabularMLPNet(input_dim=8, hidden_dims=(32, 16), dropout=0.2)
+    net = TabularMLPNet(input_dim=8, hidden_dims=(32, 16), dropout=0.2).to("cuda")
     net.train()
-    x = torch.randn(6, 8)
-    y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long)
+    x = torch.randn(6, 8, device="cuda")
+    y = torch.tensor([0, 1, 2, 0, 1, 2], dtype=torch.long, device="cuda")
     logits = net(x)
+    assert logits.device.type == "cuda"
     assert logits.shape == (6, 3)
     # Logits brutos nao tem restricao de soma == 1
-    assert not torch.allclose(logits.sum(dim=1), torch.ones(6), atol=1e-3)
+    assert not torch.allclose(logits.sum(dim=1), torch.ones(6, device="cuda"), atol=1e-3)
     loss = nn.CrossEntropyLoss()(logits, y)
     assert torch.isfinite(loss)
 
@@ -85,7 +86,7 @@ def test_mlp_architecture_validation_and_raw_logits_for_crossentropy() -> None:
 def test_dnn_train_predict_single_row_and_roundtrip_preserves_predictions_and_scaler(
     tmp_path: Path,
 ) -> None:
-    """Treino CPU, inferencia de 1 partida futura (eval/no_grad) e round-trip identico."""
+    """Treino CUDA, inferencia de 1 partida futura (eval/no_grad) e round-trip identico."""
     df, labels = _synthetic_tabular_data(90, seed=11)
     X_train, y_train = df.iloc[:70], labels[:70]
     X_test = df.iloc[70:]
@@ -100,7 +101,7 @@ def test_dnn_train_predict_single_row_and_roundtrip_preserves_predictions_and_sc
             "batch_size": 16,
             "random_state": 42,
         },
-        device="cpu",
+        device="cuda",
         model_version="dnn_test_v1",
     )
     model.fit(
@@ -111,7 +112,9 @@ def test_dnn_train_predict_single_row_and_roundtrip_preserves_predictions_and_sc
         xg_model_version="xg_oof_v1",
     )
 
-    assert model.device.type == "cpu"
+    assert model.device.type == "cuda"
+    assert model._net is not None
+    assert next(model._net.parameters()).device.type == "cuda"
     assert model.best_epoch >= 1
     assert model.epochs_trained <= 12
 
@@ -132,7 +135,7 @@ def test_dnn_train_predict_single_row_and_roundtrip_preserves_predictions_and_sc
     assert (out_dir / "model_manifest.json").exists()
     assert not list(out_dir.glob("*.pkl"))
 
-    reloaded = TabularDNNModel.load(out_dir, device="cpu")
+    reloaded = TabularDNNModel.load(out_dir, device="cuda")
     probs_reloaded = reloaded.predict_proba(X_test)
     assert np.allclose(probs, probs_reloaded, atol=1e-6)
     assert reloaded.metadata.classes == CANONICAL_CLASSES
@@ -168,8 +171,8 @@ def test_extreme_outlier_in_test_never_alters_train_imputer_or_scaler() -> None:
     assert np.allclose(probs_outlier[2:], probs_clean[2:], atol=1e-6)
 
 
-def test_seeded_cpu_reproducibility_within_documented_tolerance() -> None:
-    """Duas execucoes independentes em CPU com mesma seed concordam dentro de `DNN_REPRODUCIBILITY_ATOL`."""
+def test_seeded_cuda_reproducibility_within_documented_tolerance() -> None:
+    """Duas execucoes independentes em CUDA com mesma seed concordam dentro de `DNN_REPRODUCIBILITY_ATOL`."""
     df, labels = _synthetic_tabular_data(80, seed=19)
     X_train, y_train = df.iloc[:60], labels[:60]
     X_test = df.iloc[60:]
@@ -183,8 +186,8 @@ def test_seeded_cpu_reproducibility_within_documented_tolerance() -> None:
         "batch_size": 16,
         "random_state": 77,
     }
-    m1 = TabularDNNModel(hyperparameters=params, device="cpu").fit(X_train, y_train)
-    m2 = TabularDNNModel(hyperparameters=params, device="cpu").fit(X_train, y_train)
+    m1 = TabularDNNModel(hyperparameters=params, device="cuda").fit(X_train, y_train)
+    m2 = TabularDNNModel(hyperparameters=params, device="cuda").fit(X_train, y_train)
 
     p1 = m1.predict_proba(X_test)
     p2 = m2.predict_proba(X_test)
@@ -258,7 +261,7 @@ def test_dnn_integrates_with_nested_temporal_tuning_and_auditor() -> None:
         records=records,
         harness=harness,
         fold_data_builder=builder,
-        model_factory=lambda p: TabularDNNModel(hyperparameters=p, device="cpu"),
+        model_factory=lambda p: TabularDNNModel(hyperparameters=p, device="cuda"),
         search_space=fast_dnn_space,
         default_params={"n_layers": 2, "hidden_dim": 16, "max_epochs": 6, "patience": 3},
         model_name="dnn",

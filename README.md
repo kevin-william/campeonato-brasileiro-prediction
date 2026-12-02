@@ -7,7 +7,7 @@ Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [do
 ## Estado atual (Etapas 00–08, 11)
 
 Entregue até o momento:
-- **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
+- **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CUDA obrigatória para modelos), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
 - **Etapa 01 (`domain`):** Entidades fechadas imutáveis (`src/cbp/domain/entities.py`), registry de métricas canônicas (`src/cbp/domain/metrics.py`) e teste AST de fronteira (`tests/domain/test_no_source_imports.py`):
   - 12 entidades fechadas + `PlayerAppearance` por `(player_id, match_id)` com minutos, papel (`PlayerRole | None`, preservando `None`), vínculo temporal de time, `fetched_at` UTC obrigatório e `observed_at` opcional.
   - `SourceId` como string validada extensível (sem enum fechado de provedores) e zero dependência de `cbp.sources`, `cbp.store`, `cbp.mapping`, HTTP ou bibliotecas de ML.
@@ -58,9 +58,9 @@ Entregue até o momento:
 - Partidas quarentenadas pelo parser de chutes (sem commentary, VAR sem vínculo ou divergência de gols/chutes por lado) ficam bloqueadas para o treino/derivação de xG (etapa 09), sem apagar placares válidos.
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
 - Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede; para histórico ausente em `dadosfutebol`, a ingestão usa fallback explícito ESPN.
-- O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
+- O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; testes de modelos/pipeline e treinos exigem a variante CUDA (ver seção abaixo).
 
-## Instalação reproduzível (Windows PowerShell · CPU padrão)
+## Instalação reproduzível (Windows PowerShell · lock base + variante CUDA)
 
 Pré-requisito: Python **3.12** (`python --version`).
 
@@ -77,15 +77,26 @@ py -3.12 -m venv .venv
 
 > Os passos 2 e 3 são intencionalmente separados: o passo 2 instala todas as dependências com `--require-hashes` a partir de `requirements.lock`, e o passo 3 registra o pacote local `cbp` em modo editável com `--no-deps`.
 
-### Instalação opcional de PyTorch com GPU (CUDA)
+### Instalação obrigatória CUDA para testes de modelos e treinos
 
-CPU é o modo padrão e totalmente suportado. Para habilitar GPU NVIDIA (ex.: RTX 3050 6GB), gere um lock próprio ou substitua `torch` em um ambiente separado usando o índice oficial CUDA do PyTorch após validar a versão de driver CUDA local:
+O lock base permanece reproduzível para bootstrap/importação. A política vigente exige CUDA
+em todos os testes de modelos/pipeline, treinos e inferência dos bundles. Não há fallback CPU.
+Windows x86_64 / Python 3.12: instalar o lock base acima e aplicar a variante abaixo:
 
 ```powershell
-# Exemplo para CUDA 12.4 em ambiente dedicado (nao sobrescrever requirements.lock CPU)
-.venv/Scripts/python -m pip install --force-reinstall --index-url https://download.pytorch.org/whl/cu124 torch
-.venv/Scripts/python -c "import torch; print(torch.__version__, 'cuda:', torch.cuda.is_available())"
+.venv/Scripts/python -m pip install --require-hashes --no-deps -r requirements-gpu.lock
+.venv/Scripts/python -m pip check
+.venv/Scripts/python -c "import torch; assert torch.cuda.is_available(), 'CUDA indisponivel'; print(torch.__version__, torch.cuda.get_device_name(0))"
+.venv/Scripts/python -m pytest tests/ -v
 ```
+
+Variante verificada: PyTorch 2.11.0+cu130, runtime CUDA 13.0, setuptools 81.0.0,
+XGBoost 3.4.1, RTX 3050 Laptop 6GB, driver 621.24. O wheel inclui runtime;
+não requer instalar toolkit no sistema. Índice oficial: https://download.pytorch.org/whl/cu130/torch/.
+A instalação precisa de espaço para wheel, extração e rollback; reservar pelo menos 8 GB livres.
+O wheel cu128 inicialmente tentou extrair sem espaço; cu130 foi instalado de cache oficial por
+hardlink sem apagar cache. Hash validado contra o índice oficial. CPU no lock base não autoriza
+treinos/testes de modelos em CPU.
 
 ## Bootstrap / atualização do `requirements.lock` (`pip-tools`)
 
@@ -185,7 +196,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 
 - **Contrato base (`src/cbp/models/base.py`):** `BaseMatchModel` (`fit`, `predict_proba`, `save`, `load`) impõe ordem canônica `("H", "D", "A")`, validação de probabilidades somando `1.0` e `ModelArtifactMetadata` com `feature_schema`, `schema_hash`, `model_version`, `cutoff_utc`, `cutoff_hours`, `xg_model_version` e `preprocessor_state`.
 - **XGBoost multiclasse (`src/cbp/models/xgboost_model.py`):** `XGBoostMatchModel` (`objective="multi:softprob"`, `num_class=3`, `eval_metric="mlogloss"`) ajusta `TabularFeaturePreprocessor` estritamente no treino e persiste sem pickle (`xgb_booster.ubj` + `model_manifest.json`).
-- **DNN tabular PyTorch (`src/cbp/models/dnn_model.py`, etapa 13):** `TabularDNNModel` implementa MLP de `2–4` camadas ocultas (`Linear -> BatchNorm1d -> ReLU -> Dropout`, L2 `weight_decay` via `AdamW`), retornando `logits` brutos no `forward()` para `CrossEntropyLoss` e aplicando `softmax` somente em `predict_proba()` sob `eval()` + `torch.no_grad()`. Ajusta imputador de mediana + `StandardScaler` (`TabularFeaturePreprocessor(standardize=True)`) exclusivamente no treino e serializa pesos (`dnn_weights.pt`, `weights_only=True`) + manifesto JSON com o estado do preprocessador. Early stopping usa apenas a cauda interna do split de treino. CPU é obrigatório (`device="cpu"` padrão; GPU opcional via `device="auto" | "cuda"`); reproducibilidade em CPU com seed fixada tem tolerância documentada `DNN_REPRODUCIBILITY_ATOL = 1e-5` (sem exigir igualdade bit a bit entre CPU e GPU).
+- **DNN tabular PyTorch (`src/cbp/models/dnn_model.py`, etapa 13):** `TabularDNNModel` implementa MLP de `2–4` camadas ocultas (`Linear -> BatchNorm1d -> ReLU -> Dropout`, L2 `weight_decay` via `AdamW`), retornando `logits` brutos no `forward()` para `CrossEntropyLoss` e aplicando `softmax` somente em `predict_proba()` sob `eval()` + `torch.no_grad()`. Ajusta imputador de mediana + `StandardScaler` (`TabularFeaturePreprocessor(standardize=True)`) exclusivamente no treino e serializa pesos (`dnn_weights.pt`, `weights_only=True`) + manifesto JSON com o estado do preprocessador. Early stopping usa apenas a cauda interna do split de treino. CUDA é obrigatória (`device="cuda"` padrão, sem fallback CPU); reproducibilidade em CUDA com seed fixada tem tolerância documentada `DNN_REPRODUCIBILITY_ATOL = 1e-5` (sem exigir igualdade bit a bit entre CPU e GPU).
 - **LSTM sequencial PyTorch (`src/cbp/models/lstm_model.py`, etapa 14):** `SequenceLSTMModel` (`SequenceLSTMNet`, `nn.LSTM` puro com `1–2` camadas, `batch_first=True`, `dropout` inter-camadas apenas quando `num_layers > 1`, sem argumentos Keras) processa tensores `(n_matches, k, 2 * F)` com `pack_padded_sequence` para selecionar o último timestep válido e vetor explícito de cobertura `[home_len / k, away_len / k]` (suportando `length == 0` sem inventar jogos). `SequentialFeatureScaler` ignora estritamente padding no `fit()` e é serializado junto aos pesos (`lstm_weights.pt`, `weights_only=True`, `LSTM_REPRODUCIBILITY_ATOL = 1e-5`). Inclui ablação de ordem (`ablate_sequence_order`, `run_lstm_order_ablation`) comparando LSTM ordenada vs. sem ordem vs. XGBoost nas mesmas dobras walk-forward.
 - **Tuning Bayesiano aninhado (`src/cbp/models/tuning.py`):** `tune_on_inner_folds(...)` e `run_nested_temporal_oof(...)` fornecem interface comum Optuna (orçamento inicial `20` trials com tempo decorrido registrado) reutilizável por XGBoost, DNN e LSTM. A busca executa exclusivamente nas dobras internas estritamente anteriores a cada bloco OOF externo, sem consultar rótulos OOF, bloco reservado de calibração P1 ou teste final `2026`.
 
@@ -195,8 +206,8 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 ```powershell
 # Treino OOF aninhado por modelo individual (bloqueia 2026)
 .venv/Scripts/python -m cbp.models.tuning --model xgboost --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
-.venv/Scripts/python -m cbp.models.tuning --model dnn --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
-.venv/Scripts/python -m cbp.models.tuning --model lstm --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
+.venv/Scripts/python -m cbp.models.tuning --model dnn --device cuda --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
+.venv/Scripts/python -m cbp.models.tuning --model lstm --device cuda --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 
 # Geracao da matriz OOF alinhada (XGBoost + DNN + LSTM) para stacking (bloqueia 2026)
 .venv/Scripts/python -m cbp.models.oof --develop --trials 20 --output-dir artifacts/oof --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
@@ -249,3 +260,12 @@ python scripts/gen_tasks.py --check
 python scripts/verify_plan_excerpts.py docs/tasks --plan PLANO.md
 python -m unittest discover -s tests/plan_tools -v
 ```
+
+### Backend LSTM no Windows
+
+Na combinacao local PyTorch 2.11.0+cu130/Windows, `nn.LSTM` com duas camadas e dropout apresentou encerramento nativo `0xC0000409` depois de um backward CUDA bem-sucedido. `SequenceLSTMNet` usa kernels ATen CUDA nesse caso, tanto no treino quanto na inferencia; os parametros e tensores permanecem na GPU. O teste `tests/models/test_gpu_policy.py::test_multilayer_lstm_cuda_backward_exits_cleanly` verifica tambem o codigo real de saida do subprocesso.
+
+Validação do setup CUDA em 2026-12-02: `pytest tests/ -v`: **200 passed**,
+66,76 s, exit 0; `tests/plan_tools`: **20 passed**; geração e excerpts OK.
+Evidência local: `artifacts/setup/cuda-smoke.json`, `pytest-step0-final.log`.
+Smoke reproduzível: `.venv/Scripts/python scripts/verify_cuda.py`.

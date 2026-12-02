@@ -182,14 +182,16 @@ class FeatureStore:
         cfg = config or FeatureStoreConfig()
         policy = cfg.availability_policy
         conn = repo.db.connect()
-        allowed = set(allowed_seasons) if allowed_seasons is not None else None
+        allowed = {int(v) for v in allowed_seasons} if allowed_seasons is not None else None
+        season_clause = "1=1" if allowed is None else "season IN (" + (",".join(str(v) for v in sorted(allowed)) or "NULL") + ")"
+        allowed_ids_sql = f"SELECT id FROM matches WHERE {season_clause}"
 
         # 1. Partidas finalizadas com data_hora valida
         match_rows = conn.execute(
-            """
+            f"""
             SELECT id, season, data_hora, mandante_id, visitante_id, placar_m, placar_v, status
             FROM matches
-            WHERE data_hora IS NOT NULL
+            WHERE data_hora IS NOT NULL AND {season_clause}
             ORDER BY data_hora, id
             """
         ).fetchall()
@@ -231,10 +233,10 @@ class FeatureStore:
         team_stats_by_match_team: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
         if match_info:
             stat_rows = conn.execute(
-                """
+                f"""
                 SELECT match_id, entity_id, metric_key, value
                 FROM match_stats
-                WHERE scope = 'team' AND value IS NOT NULL
+                WHERE scope = 'team' AND value IS NOT NULL AND match_id IN ({allowed_ids_sql})
                 ORDER BY match_id, entity_id, metric_key, fetched_at ASC
                 """
             ).fetchall()
@@ -250,11 +252,11 @@ class FeatureStore:
         xg_by_match_team: dict[tuple[str, str], float] = {}
         if cfg.xg_model_version is not None and match_info:
             xg_rows = conn.execute(
-                """
+                f"""
                 SELECT p.match_id, s.team_id, SUM(p.xg_prob) AS xg_total
                 FROM xg_predictions p
                 JOIN shots s ON s.shot_id = p.shot_id
-                WHERE p.model_version = ? AND p.is_oof = ?
+                WHERE p.model_version = ? AND p.is_oof = ? AND p.match_id IN ({allowed_ids_sql})
                   AND s.validade = 'valido' AND s.var_overturned = 0
                   AND s.result != 'contra'
                 GROUP BY p.match_id, s.team_id
@@ -271,10 +273,10 @@ class FeatureStore:
         minutes_by_mt: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
         if match_info:
             app_rows = conn.execute(
-                """
+                f"""
                 SELECT match_id, team_id, player_id, minutos, papel, validade
                 FROM player_appearances
-                WHERE validade = 'valido'
+                WHERE validade = 'valido' AND match_id IN ({allowed_ids_sql})
                 """
             ).fetchall()
             for r in app_rows:
@@ -292,12 +294,12 @@ class FeatureStore:
         p_assists_by_mt: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
         if match_info:
             pstat_rows = conn.execute(
-                """
+                f"""
                 SELECT ms.match_id, pa.team_id, ms.entity_id AS player_id, ms.metric_key, ms.value
                 FROM match_stats ms
                 JOIN player_appearances pa
                   ON pa.match_id = ms.match_id AND pa.player_id = ms.entity_id
-                WHERE ms.scope = 'player'
+                WHERE ms.scope = 'player' AND ms.match_id IN ({allowed_ids_sql})
                   AND ms.metric_key IN ('goals', 'assists')
                   AND ms.value IS NOT NULL
                 """
@@ -372,11 +374,12 @@ class FeatureStore:
         # 5. Escalacoes oficiais (preserva observed_at verificavel; nunca usa fetched_at)
         lineups: list[OfficialLineupSnapshot] = []
         lu_rows = conn.execute(
-            """
+            f"""
             SELECT l.match_id, l.team_id, l.observed_at, l.formacao,
                    SUM(CASE WHEN lp.slot_role = 'starter' THEN 1 ELSE 0 END) AS n_starters
             FROM lineups l
             LEFT JOIN lineup_players lp ON lp.lineup_id = l.id
+            WHERE l.match_id IN ({allowed_ids_sql})
             GROUP BY l.id, l.match_id, l.team_id, l.observed_at, l.formacao
             """
         ).fetchall()
@@ -395,7 +398,7 @@ class FeatureStore:
         # 6. Odds de mercado (preserva tipo e observed_at verificavel; fechamento sera bloqueado)
         odds: list[MarketOddsSnapshot] = []
         odds_rows = conn.execute(
-            "SELECT match_id, tipo, home, draw, away, observed_at FROM market_odds"
+            f"SELECT match_id, tipo, home, draw, away, observed_at FROM market_odds WHERE match_id IN ({allowed_ids_sql})"
         ).fetchall()
         for r in odds_rows:
             odds.append(

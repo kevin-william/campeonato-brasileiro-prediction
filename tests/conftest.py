@@ -76,3 +76,13 @@ def app_config(
         artifacts_dir=tmp_workspace_paths.artifacts_dir,
         env=isolated_env,
     )
+
+
+@pytest.fixture(autouse=True)
+def cuda_required_for_model_pipeline(request: pytest.FixtureRequest) -> None:
+    """Suites de modelos, xG e TUI falham se CUDA estiver indisponivel."""
+    parts = Path(str(request.node.path)).parts
+    if any(part in {"models", "xg", "tui"} for part in parts):
+        from cbp.gpu import require_cuda
+
+        require_cuda()

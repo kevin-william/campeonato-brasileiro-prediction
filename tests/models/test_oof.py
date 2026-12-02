@@ -409,7 +409,7 @@ def test_oof_integration_smoke_with_real_xgboost_dnn_and_lstm() -> None:
             name="dnn",
             model_factory=lambda p: TabularDNNModel(
                 hyperparameters={"n_layers": 2, "hidden_dim": 16, "max_epochs": 4, "patience": 2},
-                device="cpu",
+                device="cuda",
             ),
             fold_data_builder=tab_builder,
             search_space=lambda _t: {},
@@ -420,7 +420,7 @@ def test_oof_integration_smoke_with_real_xgboost_dnn_and_lstm() -> None:
             name="lstm",
             model_factory=lambda p: SequenceLSTMModel(
                 hyperparameters={"sequence_length": 4, "hidden_size": 16, "num_layers": 1, "max_epochs": 4, "patience": 2},
-                device="cpu",
+                device="cuda",
             ),
             fold_data_builder=seq_builder,
             search_space=lambda _t: {},

@@ -402,13 +402,15 @@ def load_oof_xg_targets_from_repository(
     )
     _check_no_final_test_seasons(dev_seasons, cfg, context="load_oof_xg_targets_from_repository")
     dev_season_set = set(dev_seasons)
+    season_sql = ",".join(str(int(v)) for v in sorted(dev_season_set)) or "NULL"
+    allowed_ids_sql = f"SELECT id FROM matches WHERE season IN ({season_sql})"
 
     conn = repo.db.connect()
     match_rows = conn.execute(
-        """
+        f"""
         SELECT id, season, rodada, data_hora, mandante_id, visitante_id, placar_m, placar_v, status
         FROM matches
-        WHERE data_hora IS NOT NULL
+        WHERE data_hora IS NOT NULL AND season IN ({season_sql})
         ORDER BY data_hora, id
         """
     ).fetchall()
@@ -444,9 +446,10 @@ def load_oof_xg_targets_from_repository(
     quarantined_ids: set[str] = set()
     if match_meta:
         pr_rows = conn.execute(
-            """
+            f"""
             SELECT match_id, status, run_id
             FROM parser_runs
+            WHERE match_id IN ({allowed_ids_sql})
             ORDER BY match_id, run_id ASC
             """
         ).fetchall()
@@ -463,7 +466,7 @@ def load_oof_xg_targets_from_repository(
     targets_by_match_id: dict[str, PreMatchXGTarget] = {}
     if match_meta:
         oof_rows = conn.execute(
-            """
+            f"""
             SELECT
                 p.match_id,
                 s.team_id,
@@ -473,7 +476,7 @@ def load_oof_xg_targets_from_repository(
                 MAX(p.fold_id) AS fold_id
             FROM xg_predictions p
             JOIN shots s ON s.shot_id = p.shot_id
-            WHERE p.model_version = ?
+            WHERE p.model_version = ? AND p.match_id IN ({allowed_ids_sql})
               AND p.is_oof = 1
               AND s.validade = 'valido'
               AND s.var_overturned = 0

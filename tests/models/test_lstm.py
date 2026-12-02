@@ -1,4 +1,4 @@
-"""Testes offline rapidos (CPU) da LSTM sequencial, padding, serializacao e ablacao (R14)."""
+"""Testes offline rapidos (CUDA) da LSTM sequencial, padding, serializacao e ablacao (R14)."""
 
 from __future__ import annotations
 
@@ -121,15 +121,16 @@ def test_lstm_architecture_validation_raw_logits_and_no_single_layer_warning() -
 
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        net = SequenceLSTMNet(input_size=10, hidden_size=16, num_layers=1, dropout=0.3, head_dropout=0.2)
+        net = SequenceLSTMNet(input_size=10, hidden_size=16, num_layers=1, dropout=0.3, head_dropout=0.2).to("cuda")
     assert not any("dropout" in str(w.message).lower() for w in caught)
 
-    x = torch.randn(4, 5, 10)
-    lengths = torch.tensor([5, 3, 0, 1], dtype=torch.long)  # inclui length == 0!
-    coverage = torch.tensor([[1.0, 0.8], [0.6, 0.4], [0.0, 0.0], [0.2, 0.0]], dtype=torch.float32)
-    y = torch.tensor([0, 1, 2, 0], dtype=torch.long)
+    x = torch.randn(4, 5, 10, device="cuda")
+    lengths = torch.tensor([5, 3, 0, 1], dtype=torch.long, device="cuda")  # inclui length == 0!
+    coverage = torch.tensor([[1.0, 0.8], [0.6, 0.4], [0.0, 0.0], [0.2, 0.0]], dtype=torch.float32, device="cuda")
+    y = torch.tensor([0, 1, 2, 0], dtype=torch.long, device="cuda")
 
     logits = net(x, lengths, coverage)
+    assert logits.device.type == "cuda"
     assert logits.shape == (4, 3)
     assert torch.all(torch.isfinite(logits))
     loss = nn.CrossEntropyLoss()(logits, y)
@@ -189,8 +190,8 @@ def test_lstm_padding_invariance_and_variable_lengths_including_zero() -> None:
         "batch_size": 16,
         "random_state": 42,
     }
-    m_clean = SequenceLSTMModel(hyperparameters=params, device="cpu").fit(train_ds, y_train)
-    m_corrupt = SequenceLSTMModel(hyperparameters=params, device="cpu").fit(train_ds_corrupt, y_train)
+    m_clean = SequenceLSTMModel(hyperparameters=params, device="cuda").fit(train_ds, y_train)
+    m_corrupt = SequenceLSTMModel(hyperparameters=params, device="cuda").fit(train_ds_corrupt, y_train)
 
     assert m_clean.scaler.to_dict() == m_corrupt.scaler.to_dict()
     p_clean = m_clean.predict_proba(test_ds_clean)
@@ -223,7 +224,7 @@ def test_lstm_save_load_roundtrip_preserves_predictions_scaler_and_metadata(tmp_
             "batch_size": 16,
             "random_state": 42,
         },
-        device="cpu",
+        device="cuda",
         model_version="lstm_test_v1",
     ).fit(
         train_ds,
@@ -233,6 +234,9 @@ def test_lstm_save_load_roundtrip_preserves_predictions_scaler_and_metadata(tmp_
         xg_model_version="xg_oof_v1",
     )
 
+    assert model.device.type == "cuda"
+    assert model._net is not None
+    assert next(model._net.parameters()).device.type == "cuda"
     probs = model.predict_proba(test_ds)
     out_dir = tmp_path / "lstm_artifact"
     model.save(out_dir)
@@ -240,7 +244,7 @@ def test_lstm_save_load_roundtrip_preserves_predictions_scaler_and_metadata(tmp_
     assert (out_dir / "model_manifest.json").exists()
     assert not list(out_dir.glob("*.pkl"))
 
-    reloaded = SequenceLSTMModel.load(out_dir, device="cpu")
+    reloaded = SequenceLSTMModel.load(out_dir, device="cuda")
     probs_reloaded = reloaded.predict_proba(test_ds)
     assert np.allclose(probs, probs_reloaded, atol=1e-6)
     assert reloaded.metadata.model_name == "lstm"
@@ -250,7 +254,7 @@ def test_lstm_save_load_roundtrip_preserves_predictions_scaler_and_metadata(tmp_
     assert reloaded.scaler.to_dict() == model.scaler.to_dict()
 
 
-def test_lstm_seeded_cpu_reproducibility_within_documented_tolerance() -> None:
+def test_lstm_seeded_cuda_reproducibility_within_documented_tolerance() -> None:
     ds, _, labels = _synthetic_sequential_dataset(60, seq_len=5, seed=23)
     train_ds = subset_sequential_dataset(ds, ds.match_ids[:45])
     test_ds = subset_sequential_dataset(ds, ds.match_ids[45:])
@@ -264,8 +268,8 @@ def test_lstm_seeded_cpu_reproducibility_within_documented_tolerance() -> None:
         "batch_size": 16,
         "random_state": 99,
     }
-    m1 = SequenceLSTMModel(hyperparameters=params, device="cpu").fit(train_ds, labels[:45])
-    m2 = SequenceLSTMModel(hyperparameters=params, device="cpu").fit(train_ds, labels[:45])
+    m1 = SequenceLSTMModel(hyperparameters=params, device="cuda").fit(train_ds, labels[:45])
+    m2 = SequenceLSTMModel(hyperparameters=params, device="cuda").fit(train_ds, labels[:45])
     assert np.allclose(m1.predict_proba(test_ds), m2.predict_proba(test_ds), atol=LSTM_REPRODUCIBILITY_ATOL)
 
 
@@ -334,7 +338,7 @@ def test_lstm_nested_temporal_tuning_auditor_and_order_ablation() -> None:
         records=records,
         harness=harness,
         fold_data_builder=builder,
-        model_factory=lambda p: SequenceLSTMModel(hyperparameters=p, device="cpu"),
+        model_factory=lambda p: SequenceLSTMModel(hyperparameters=p, device="cuda"),
         search_space=fast_lstm_space,
         default_params={"sequence_length": 5, "hidden_size": 16, "max_epochs": 4, "patience": 2},
         model_name="lstm",
@@ -361,7 +365,7 @@ def test_lstm_nested_temporal_tuning_auditor_and_order_ablation() -> None:
         ablation_mode="shuffle",
         lstm_params={"sequence_length": 5, "hidden_size": 16, "max_epochs": 4, "patience": 2},
         xgb_params={"n_estimators": 10, "max_depth": 3},
-        device="cpu",
+        device="cuda",
         seed=42,
         fit_auditor=auditor,
     )

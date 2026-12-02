@@ -38,6 +38,7 @@ import pandas as pd
 import xgboost as xgb
 from xgboost import XGBRegressor
 
+from cbp.gpu import assert_xgb_cuda, cuda_xgb_params, require_cuda
 from cbp.features.elo import ensure_utc
 from cbp.features.store import FeatureBundleMetadata, FeatureStore
 from cbp.features.tabular import TabularFeaturePreprocessor, TargetMatchSpec
@@ -57,6 +58,7 @@ DEFAULT_P3_XGB_PARAMS: dict[str, Any] = {
     "random_state": 42,
     "n_jobs": 1,
     "tree_method": "hist",
+    "device": "cuda",
 }
 
 FORBIDDEN_PREMATCH_COLUMNS: frozenset[str] = frozenset(
@@ -291,7 +293,7 @@ class PreMatchXGRegressor:
                 f"objective invalido para PreMatchXGRegressor: {objective!r}. "
                 "Esperado 'reg:squarederror', 'count:poisson' ou 'reg:absoluteerror'."
             )
-        self.xgb_params: dict[str, Any] = merged
+        self.xgb_params: dict[str, Any] = cuda_xgb_params(merged)
         self.preprocessor = TabularFeaturePreprocessor(
             standardize=standardize,
             add_missing_indicators=add_missing_indicators,
@@ -324,12 +326,15 @@ class PreMatchXGRegressor:
         yh = _validate_non_negative_targets(y_home, name="y_home", n_expected=len(X_train))
         ya = _validate_non_negative_targets(y_away, name="y_away", n_expected=len(X_train))
 
+        require_cuda()
         X_proc = self.preprocessor.fit_transform(X_train)
 
         home_reg = XGBRegressor(**self.xgb_params)
         away_reg = XGBRegressor(**self.xgb_params)
         home_reg.fit(X_proc, yh)
         away_reg.fit(X_proc, ya)
+        assert_xgb_cuda(home_reg)
+        assert_xgb_cuda(away_reg)
 
         self._home_model = home_reg
         self._away_model = away_reg
@@ -342,6 +347,8 @@ class PreMatchXGRegressor:
         """Retorna `(xg_home_pred, xg_away_pred)` estritamente finitos e >= 0.0."""
         if not self._fitted or self._home_model is None or self._away_model is None:
             raise RuntimeError("PreMatchXGRegressor precisa ser ajustado com fit() antes.")
+        assert_xgb_cuda(self._home_model)
+        assert_xgb_cuda(self._away_model)
         validate_no_forbidden_prematch_columns(list(X.columns))
 
         if len(X) == 0:
@@ -449,9 +456,14 @@ class PreMatchXGRegressor:
         model.preprocessor = TabularFeaturePreprocessor.from_dict(prep_state)
 
         home_reg = XGBRegressor(**model.xgb_params)
+        require_cuda()
         home_reg.load_model(str(src_dir / "home_booster.ubj"))
+        home_reg.set_params(device="cuda")
+        assert_xgb_cuda(home_reg)
         away_reg = XGBRegressor(**model.xgb_params)
         away_reg.load_model(str(src_dir / "away_booster.ubj"))
+        away_reg.set_params(device="cuda")
+        assert_xgb_cuda(away_reg)
 
         model._home_model = home_reg
         model._away_model = away_reg

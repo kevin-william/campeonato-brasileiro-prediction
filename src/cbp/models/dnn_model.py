@@ -10,8 +10,8 @@ Caracteristicas obrigatorias:
   ajustados estritamente no split de treino e serializados junto aos pesos (`weights_only=True`).
 - Early stopping temporal interno usa apenas a cauda final do proprio conjunto de treino
   (nunca consulta bloco OOF, calibracao P1 ou teste final 2026).
-- CPU obrigatorio, GPU opcional (`device="cpu" | "auto" | "cuda"`). Tolerancia numerica
-  documentada para reproducibilidade com seed em CPU: `DNN_REPRODUCIBILITY_ATOL = 1e-5`
+- GPU CUDA obrigatoria (`device="cuda"`; auto exige CUDA). Tolerancia numerica
+  documentada para reproducibilidade com seed em CUDA: `DNN_REPRODUCIBILITY_ATOL = 1e-5`
   (igualdade bit a bit entre CPU e GPU nao e exigida).
 """
 
@@ -55,22 +55,20 @@ DEFAULT_DNN_HYPERPARAMETERS: dict[str, Any] = {
 }
 
 
-def resolve_torch_device(device: str = "cpu") -> torch.device:
-    """Resolve dispositivo PyTorch (CPU obrigatorio por padrao; GPU opcional)."""
+def resolve_torch_device(device: str = "cuda") -> torch.device:
+    """Exige CUDA; 'auto' significa CUDA sem fallback silencioso para CPU."""
     norm = device.strip().lower()
-    if norm == "cpu":
-        return torch.device("cpu")
     if norm == "auto":
-        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    if norm.startswith("cuda"):
-        if not torch.cuda.is_available():
-            raise ValueError(f"Dispositivo '{device}' solicitado, mas CUDA nao esta disponivel.")
-        return torch.device(norm)
-    raise ValueError(f"Dispositivo invalido: {device!r}. Use 'cpu', 'auto' ou 'cuda'.")
+        norm = "cuda"
+    if not (norm == "cuda" or norm.startswith("cuda:")):
+        raise ValueError(f"Dispositivo {device!r} proibido: modelos/pipeline exigem CUDA.")
+    if not torch.cuda.is_available():
+        raise ValueError("CUDA indisponivel: modelos/pipeline exigem GPU, sem fallback CPU.")
+    return torch.device(norm)
 
 
 def set_deterministic_seed(seed: int) -> None:
-    """Fixa seed deterministica em PyTorch CPU (e CUDA se disponivel)."""
+    """Fixa seeds do gerador host e CUDA para reproducibilidade do treino na GPU."""
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
@@ -150,7 +148,7 @@ class TabularDNNModel(BaseMatchModel):
         *,
         hyperparameters: Mapping[str, Any] | None = None,
         add_missing_indicators: bool = True,
-        device: str = "cpu",
+        device: str = "cuda",
         model_version: str = "dnn_p1_v1",
     ) -> None:
         merged = dict(DEFAULT_DNN_HYPERPARAMETERS)
@@ -428,7 +426,7 @@ class TabularDNNModel(BaseMatchModel):
         cls,
         artifact_dir: Path | str,
         *,
-        device: str = "cpu",
+        device: str = "cuda",
     ) -> TabularDNNModel:
         """Recarrega pesos (`weights_only=True`), imputador, StandardScaler e metadados."""
         in_dir = Path(artifact_dir)

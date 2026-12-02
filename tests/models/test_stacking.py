@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 
 from cbp.domain import MarketOdds, MatchStatus, OddsType
 from cbp.eval.walk_forward import TemporalSplitError
@@ -30,6 +31,31 @@ from cbp.models.stacking import (
 from cbp.models.xgboost_model import XGBoostMatchModel
 
 UTC = timezone.utc
+
+
+def test_stacking_optimizer_and_prediction_require_cuda(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O otimizador recebe parametros CUDA e indisponibilidade nunca cai para CPU."""
+    observed_devices: list[str] = []
+    original_step = torch.optim.LBFGS.step
+
+    def checked_step(optimizer: torch.optim.LBFGS, closure: object) -> object:
+        observed_devices.extend(p.device.type for group in optimizer.param_groups for p in group["params"])
+        assert set(observed_devices) == {"cuda"}
+        return original_step(optimizer, closure)
+
+    monkeypatch.setattr(torch.optim.LBFGS, "step", checked_step)
+    oof = _synthetic_oof_df(40)
+    ensemble = StackedEnsemble(
+        model_names=("xgboost", "dnn", "lstm"), c_grid=(1.0,), n_temporal_splits=1,
+    ).fit(oof)
+    assert observed_devices
+    assert ensemble.to_dict()["device"] == "cuda"
+    assert np.all(np.isfinite(ensemble.predict_proba(oof)))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(ValueError, match="CUDA indisponivel"):
+        ensemble.predict_proba(oof)
+    with pytest.raises(ValueError, match="CUDA indisponivel"):
+        StackedEnsemble(model_names=("xgboost", "dnn", "lstm"), c_grid=(1.0,)).fit(oof)
 
 
 def _synthetic_oof_df(n_rows: int = 90, *, seed: int = 42) -> pd.DataFrame:
@@ -228,11 +254,11 @@ def test_p1_ensemble_bundle_save_load_future_prediction_and_schema_guard(tmp_pat
     )
     dnn = TabularDNNModel(
         hyperparameters={"n_layers": 2, "hidden_dim": 16, "max_epochs": 4, "patience": 2},
-        device="cpu",
+        device="cuda",
     ).fit(train_snap.tabular, y_train, schema_hash=train_snap.metadata.schema_hash)
     lstm = SequenceLSTMModel(
         hyperparameters={"sequence_length": 4, "hidden_size": 16, "num_layers": 1, "max_epochs": 4, "patience": 2},
-        device="cpu",
+        device="cuda",
     ).fit(train_snap.sequential, y_train, schema_hash=train_snap.metadata.schema_hash)
 
     # Ajusta meta-aprendiz em OOF sintetico compativel
@@ -269,7 +295,7 @@ def test_p1_ensemble_bundle_save_load_future_prediction_and_schema_guard(tmp_pat
     out_dir = tmp_path / "p1_bundle"
     bundle.save(out_dir)
     assert not list(out_dir.rglob("*.pkl")) and not list(out_dir.rglob("*.pickle"))
-    reloaded = P1EnsembleBundle.load(out_dir, device="cpu")
+    reloaded = P1EnsembleBundle.load(out_dir, device="cuda")
     preds_after = reloaded.predict_future_matches(store, future_targets)
     pd.testing.assert_frame_equal(preds_before, preds_after, atol=1e-6)
 

@@ -1,0 +1,6 @@
+# Variante Windows x86_64 / Python 3.12, aplicar apos requirements.lock (sem dependencias).
+# CUDA obrigatoria para modelos/pipeline. Hashes dos indices oficiais verificados em 2026-12-02.
+torch @ https://download-r2.pytorch.org/whl/cu130/torch-2.11.0%2Bcu130-cp312-cp312-win_amd64.whl \
+    --hash=sha256:ef8beae16d781c3244ef28dc7bee6d8871c26bbde65d5bf66e902cb61972c4ab
+setuptools==81.0.0 \
+    --hash=sha256:fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6
