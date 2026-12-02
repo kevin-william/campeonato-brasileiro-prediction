@@ -1,0 +1,3137 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Dados Futebol",
+    "description": "API REST de dados do futebol brasileiro. Acesse campeonatos, rodadas, partidas ao vivo, eventos e tabelas de classificação em tempo real.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Suporte API Dados Futebol"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.dadosfutebol.com.br",
+      "description": "Produção"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Informe sua API Key no header `Authorization: Bearer {sua_api_key}`"
+      }
+    },
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string",
+            "example": "Não encontrado"
+          },
+          "mensagem": {
+            "type": "string",
+            "example": "Campeonato não encontrado"
+          }
+        }
+      },
+      "ErroAuth": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string",
+            "example": "Não autorizado"
+          },
+          "mensagem": {
+            "type": "string",
+            "example": "API Key inválida ou inativa"
+          }
+        }
+      },
+      "ErroPlano": {
+        "type": "object",
+        "properties": {
+          "erro": {
+            "type": "string",
+            "example": "Plano insuficiente"
+          },
+          "mensagem": {
+            "type": "string",
+            "example": "Seu plano (free) não tem acesso a este recurso. Faça upgrade para pro ou enterprise."
+          }
+        }
+      },
+      "Time": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Flamengo"
+          },
+          "sigla": {
+            "type": "string",
+            "example": "FLA"
+          },
+          "escudo_url": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "TimeResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Flamengo"
+          },
+          "sigla": {
+            "type": "string",
+            "example": "FLA"
+          }
+        }
+      },
+      "EstatisticaTime": {
+        "type": "object",
+        "properties": {
+          "posse_bola": {
+            "type": "number",
+            "nullable": true,
+            "description": "Posse de bola (%). Não fornecida pela fonte atual — vem nula.",
+            "example": null
+          },
+          "finalizacoes_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12
+          },
+          "finalizacoes_no_gol": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5
+          },
+          "finalizacoes_fora": {
+            "type": "integer",
+            "nullable": true,
+            "example": 7
+          },
+          "finalizacoes_trave": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "finalizacoes_bloqueadas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "penaltis": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0
+          },
+          "escanteios": {
+            "type": "integer",
+            "nullable": true,
+            "example": 6
+          },
+          "faltas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 14
+          },
+          "impedimentos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "cartoes_amarelos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "cartoes_vermelhos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0
+          },
+          "defesas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4
+          },
+          "desarmes": {
+            "type": "integer",
+            "nullable": true,
+            "example": 9
+          },
+          "precisao_passes": {
+            "type": "number",
+            "nullable": true,
+            "example": 82.3
+          },
+          "passes_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 390
+          },
+          "passes_errados": {
+            "type": "integer",
+            "nullable": true,
+            "example": 93
+          },
+          "gols_esperados": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 1.24,
+            "description": "Expected goals (xG). Nulo quando essa informação não foi coletada para a partida."
+          },
+          "grandes_chances": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "tiros_livres": {
+            "type": "integer",
+            "nullable": true,
+            "example": 14
+          },
+          "nota_media": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 7.62,
+            "description": "Nota média do time na partida (0-10)."
+          },
+          "finalizacoes_dentro_area": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12
+          },
+          "finalizacoes_fora_area": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4
+          },
+          "grandes_chances_convertidas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "grandes_chances_perdidas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2
+          },
+          "passes_em_profundidade": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "toques_area_adversaria": {
+            "type": "integer",
+            "nullable": true,
+            "example": 19
+          },
+          "faltas_sofridas_ultimo_terco": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "laterais_cobrados": {
+            "type": "integer",
+            "nullable": true,
+            "example": 19
+          },
+          "entradas_ultimo_terco": {
+            "type": "integer",
+            "nullable": true,
+            "example": 40
+          },
+          "passes_ultimo_terco_certos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 61,
+            "description": "Numerador; o denominador é passes_ultimo_terco_total."
+          },
+          "passes_ultimo_terco_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 89
+          },
+          "bolas_longas_certas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 14
+          },
+          "bolas_longas_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 43
+          },
+          "cruzamentos_certos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4
+          },
+          "cruzamentos_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 13
+          },
+          "duelos_vencidos_percentual": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 61,
+            "description": "Percentual de duelos vencidos."
+          },
+          "posses_perdidas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5
+          },
+          "duelos_chao_vencidos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 43
+          },
+          "duelos_chao_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 64
+          },
+          "duelos_aereos_vencidos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 9
+          },
+          "duelos_aereos_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 21
+          },
+          "dribles_certos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "dribles_total": {
+            "type": "integer",
+            "nullable": true,
+            "example": 6
+          },
+          "desarmes_certos": {
+            "type": "integer",
+            "nullable": true,
+            "example": 14,
+            "description": "Numerador; o total de desarmes é o campo desarmes."
+          },
+          "interceptacoes": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12
+          },
+          "recuperacoes_bola": {
+            "type": "integer",
+            "nullable": true,
+            "example": 38
+          },
+          "cortes": {
+            "type": "integer",
+            "nullable": true,
+            "example": 33
+          },
+          "erros_para_finalizacao": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0
+          },
+          "erros_para_gol": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0
+          },
+          "gols_evitados": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 0.92,
+            "description": "Goals prevented. PODE SER NEGATIVO (ex.: -0.14)."
+          },
+          "defesas_dificeis": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "saidas_altas": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "socos_do_goleiro": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "tiros_de_meta": {
+            "type": "integer",
+            "nullable": true,
+            "example": 6
+          }
+        },
+        "description": "Estatísticas de um lado da partida. Os campos avançados (gols_esperados em diante) saem nulos quando essa informação não foi coletada para a partida. Campo nulo significa 'não informado', que é diferente de zero."
+      },
+      "JogadorEscalacao": {
+        "type": "object",
+        "properties": {
+          "jogador_id": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Identificador estável do atleta — o mesmo id de /v1/jogadores/{id} e /v1/times/{id}/jogadores. Null em partidas anteriores a esta mudança ou quando a origem não traz id do atleta.",
+            "example": 638
+          },
+          "nome": {
+            "type": "string",
+            "example": "Agustín Daniel Rossi"
+          },
+          "apelido": {
+            "type": "string",
+            "nullable": true,
+            "example": "Rossi"
+          },
+          "numero": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "posicao": {
+            "type": "string",
+            "nullable": true,
+            "example": "Goleiro"
+          },
+          "posicao_sigla": {
+            "type": "string",
+            "nullable": true,
+            "example": "GOL"
+          },
+          "foto_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Não exposto no payload — retorna sempre null.",
+            "example": null
+          },
+          "substituido_por": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nome de quem entrou na vaga (substituições).",
+            "example": null
+          },
+          "estatisticas": {
+            "type": "object",
+            "nullable": true,
+            "description": "Estatísticas individuais do jogador nesta partida, agrupadas em participação, ataque, passe/posse, defesa e o sub-bloco goleiro. Null para quem não entrou em campo e até poucos minutos após o apito final. Lista completa dos campos na página de Partidas da documentação.",
+            "properties": {
+              "minutos_jogados": {
+                "type": "integer",
+                "example": 90
+              },
+              "nota": {
+                "type": "number",
+                "nullable": true,
+                "description": "Nota do jogador (0-10, 2 casas). Null até a fonte avaliar o atleta.",
+                "example": 7.3
+              },
+              "gols": {
+                "type": "integer",
+                "example": 1
+              },
+              "assistencias": {
+                "type": "integer",
+                "example": 0
+              },
+              "gols_esperados": {
+                "type": "number",
+                "description": "xG do jogador, sem arredondamento.",
+                "example": 0.974
+              },
+              "finalizacoes_total": {
+                "type": "integer",
+                "example": 3
+              },
+              "passes_certos": {
+                "type": "integer",
+                "example": 10
+              },
+              "passes_total": {
+                "type": "integer",
+                "example": 13
+              },
+              "desarmes_total": {
+                "type": "integer",
+                "example": 2
+              },
+              "duelos_vencidos": {
+                "type": "integer",
+                "example": 5
+              },
+              "faltas_cometidas": {
+                "type": "integer",
+                "example": 2
+              },
+              "cartoes_amarelos": {
+                "type": "integer",
+                "description": "Derivado da trilha de lances da partida, não de medição da origem. 0 quando o jogador não levou nenhum.",
+                "example": 0
+              },
+              "expulsao": {
+                "type": "string",
+                "nullable": true,
+                "description": "Derivado da trilha de lances da partida. null, \"segundo_amarelo\" ou \"vermelho_direto\".",
+                "example": null
+              },
+              "minuto_entrada": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Derivado da trilha de lances da partida. Minuto em que o jogador entrou em campo; null se começou jogando.",
+                "example": 46
+              },
+              "minuto_saida": {
+                "type": "integer",
+                "nullable": true,
+                "description": "Derivado da trilha de lances da partida. Minuto em que o jogador saiu de campo; null se não foi substituído.",
+                "example": null
+              },
+              "gols_contra": {
+                "type": "integer",
+                "description": "Derivado da trilha de lances da partida, não de medição da origem. 0 quando o jogador não marcou nenhum.",
+                "example": 0
+              },
+              "goleiro": {
+                "type": "object",
+                "nullable": true,
+                "description": "Só preenchido para quem atuou como goleiro; null para jogador de linha.",
+                "properties": {
+                  "defesas": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "gols_evitados": {
+                    "type": "number",
+                    "description": "Goals prevented; pode ser negativo.",
+                    "example": -0.3118
+                  },
+                  "penaltis_defendidos": {
+                    "type": "integer",
+                    "nullable": true,
+                    "description": "Null até a primeira ocorrência observada na partida.",
+                    "example": null
+                  },
+                  "gols_sofridos": {
+                    "type": "integer",
+                    "description": "Gols do adversário enquanto este goleiro esteve em campo, calculado a partir da trilha de lances da partida.",
+                    "example": 3
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "EscalacaoTime": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "formacao": {
+            "type": "string",
+            "nullable": true,
+            "example": "4-3-3"
+          },
+          "tecnico": {
+            "type": "string",
+            "nullable": true,
+            "example": "Leonardo Jardim"
+          },
+          "confirmada": {
+            "type": "boolean",
+            "example": true
+          },
+          "titulares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JogadorEscalacao"
+            }
+          },
+          "reservas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JogadorEscalacao"
+            }
+          }
+        }
+      },
+      "Campeonato": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Campeonato Brasileiro Série A"
+          },
+          "nome_popular": {
+            "type": "string",
+            "nullable": true,
+            "example": "Brasileirão"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "brasileirao-serie-a"
+          },
+          "temporada": {
+            "type": "string",
+            "example": "2026"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pontos-corridos",
+              "mata-mata"
+            ],
+            "example": "pontos-corridos"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "andamento",
+              "encerrado",
+              "agendado"
+            ],
+            "example": "andamento"
+          },
+          "regiao": {
+            "type": "string",
+            "nullable": true,
+            "example": "nacional"
+          },
+          "logo_url": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "rodada_atual": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "example": 3
+              }
+            }
+          }
+        }
+      },
+      "Rodada": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "campeonato_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "numero": {
+            "type": "integer",
+            "example": 3
+          },
+          "nome": {
+            "type": "string",
+            "example": "3ª Rodada"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "3a-rodada"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agendada",
+              "andamento",
+              "encerrada"
+            ],
+            "example": "andamento"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-04-19"
+          },
+          "proxima_rodada": {
+            "nullable": true,
+            "$ref": "#/components/schemas/RodadaResumo"
+          },
+          "rodada_anterior": {
+            "nullable": true,
+            "$ref": "#/components/schemas/RodadaResumo"
+          },
+          "partidas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Partida"
+            }
+          }
+        }
+      },
+      "RodadaResumo": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "4ª Rodada"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "4a-rodada"
+          },
+          "numero": {
+            "type": "integer",
+            "example": 4
+          },
+          "status": {
+            "type": "string",
+            "example": "agendada"
+          }
+        }
+      },
+      "Partida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 9
+          },
+          "rodada_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3,
+            "description": "Nulo em partidas de mata-mata, que se vinculam à fase e não à rodada."
+          },
+          "rodada_numero": {
+            "type": "integer",
+            "nullable": true,
+            "example": 3
+          },
+          "rodada_nome": {
+            "type": "string",
+            "nullable": true,
+            "example": "3ª Rodada"
+          },
+          "fase": {
+            "type": "object",
+            "nullable": true,
+            "description": "Fase do mata-mata. Nulo em partidas de pontos corridos, que se vinculam à rodada. Uma partida sempre tem rodada OU fase.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "example": 22
+              },
+              "nome": {
+                "type": "string",
+                "example": "Oitavas de Final"
+              },
+              "slug": {
+                "type": "string",
+                "nullable": true,
+                "example": "oitavas-de-final"
+              }
+            }
+          },
+          "time_mandante": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "time_visitante": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "placar_mandante": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1
+          },
+          "placar_visitante": {
+            "type": "integer",
+            "nullable": true,
+            "example": 0
+          },
+          "disputa_penalti": {
+            "type": "boolean",
+            "example": false
+          },
+          "penalti": {
+            "nullable": true,
+            "$ref": "#/components/schemas/Penalti"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "aguardando",
+              "ao_vivo",
+              "encerrado",
+              "adiado"
+            ],
+            "example": "ao_vivo"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "flamengo-palmeiras-9"
+          },
+          "data_realizacao": {
+            "type": "string",
+            "example": "19/04/2026",
+            "description": "Data formatada dd/mm/yyyy"
+          },
+          "hora_realizacao": {
+            "type": "string",
+            "example": "16:00",
+            "description": "Hora formatada HH:mm"
+          },
+          "data_hora_realizacao": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-04-19T16:00:00-03:00",
+            "description": "Data e hora em ISO 8601"
+          },
+          "estadio": {
+            "type": "string",
+            "nullable": true,
+            "example": "Maracanã"
+          }
+        }
+      },
+      "Penalti": {
+        "type": "object",
+        "description": "Placar da disputa de pênaltis. Presente apenas quando disputa_penalti é true.",
+        "properties": {
+          "placar_mandante": {
+            "type": "integer",
+            "example": 5
+          },
+          "placar_visitante": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "EventoPartida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "gol",
+              "cartao_amarelo",
+              "cartao_vermelho",
+              "substituicao",
+              "penalti"
+            ],
+            "example": "gol"
+          },
+          "jogador": {
+            "type": "string",
+            "nullable": true,
+            "example": "Gabigol"
+          },
+          "time_nome": {
+            "type": "string",
+            "nullable": true,
+            "example": "Flamengo"
+          },
+          "minuto": {
+            "type": "integer",
+            "nullable": true,
+            "example": 12
+          }
+        }
+      },
+      "LinhaTabela": {
+        "type": "object",
+        "properties": {
+          "posicao": {
+            "type": "integer",
+            "example": 1
+          },
+          "time": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "pontos": {
+            "type": "integer",
+            "example": 6
+          },
+          "jogos": {
+            "type": "integer",
+            "example": 2
+          },
+          "vitorias": {
+            "type": "integer",
+            "example": 2
+          },
+          "empates": {
+            "type": "integer",
+            "example": 0
+          },
+          "derrotas": {
+            "type": "integer",
+            "example": 0
+          },
+          "gols_pro": {
+            "type": "integer",
+            "example": 4
+          },
+          "gols_contra": {
+            "type": "integer",
+            "example": 1
+          },
+          "saldo": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "PosicaoJogador": {
+        "type": "object",
+        "nullable": true,
+        "description": "Posição do jogador com nome e sigla padronizados",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Atacante"
+          },
+          "sigla": {
+            "type": "string",
+            "nullable": true,
+            "example": "ATA"
+          }
+        }
+      },
+      "Jogador": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome_popular": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pedro",
+            "description": "Apelido ou nome de guerra"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Pedro Guilherme",
+            "description": "Nome completo"
+          },
+          "idade": {
+            "type": "integer",
+            "nullable": true,
+            "example": 27
+          },
+          "posicao": {
+            "$ref": "#/components/schemas/PosicaoJogador"
+          },
+          "numero_camisa": {
+            "type": "integer",
+            "nullable": true,
+            "example": 9
+          },
+          "gols": {
+            "type": "integer",
+            "example": 15
+          },
+          "time": {
+            "$ref": "#/components/schemas/Time"
+          }
+        }
+      },
+      "CampeonatoResumo": {
+        "type": "object",
+        "description": "Resumo do campeonato vinculado à fase",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 2
+          },
+          "temporada": {
+            "type": "string",
+            "example": "2026"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Copa do Brasil"
+          },
+          "nome_popular": {
+            "type": "string",
+            "nullable": true,
+            "example": "Copa do Brasil 2026"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "copa-do-brasil-2026"
+          }
+        }
+      },
+      "Fase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "campeonato": {
+            "$ref": "#/components/schemas/CampeonatoResumo"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Primeira Fase"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "primeira-fase"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agendada",
+              "andamento",
+              "finalizada"
+            ],
+            "example": "finalizada"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "mata-mata",
+              "pontos-corridos"
+            ],
+            "example": "mata-mata"
+          },
+          "decisivo": {
+            "type": "boolean",
+            "example": false
+          },
+          "eliminatorio": {
+            "type": "boolean",
+            "example": true
+          },
+          "ida_e_volta": {
+            "type": "boolean",
+            "example": false
+          },
+          "grupos": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "example": []
+          },
+          "chaves": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "example": []
+          },
+          "rodadas": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "example": []
+          },
+          "proxima_fase": {
+            "nullable": true,
+            "$ref": "#/components/schemas/FaseResumo"
+          },
+          "fase_anterior": {
+            "nullable": true,
+            "$ref": "#/components/schemas/FaseResumo"
+          }
+        }
+      },
+      "FaseResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 2
+          },
+          "nome": {
+            "type": "string",
+            "example": "Segunda Fase"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "segunda-fase"
+          },
+          "tipo": {
+            "type": "string",
+            "example": "mata-mata"
+          }
+        }
+      },
+      "Chave": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Chave 1"
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "chave-1"
+          },
+          "partida_ida": {
+            "nullable": true,
+            "$ref": "#/components/schemas/Partida"
+          },
+          "partida_volta": {
+            "nullable": true,
+            "$ref": "#/components/schemas/Partida"
+          }
+        }
+      },
+      "MetaPaginacao": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "example": 120
+          },
+          "por_pagina": {
+            "type": "integer",
+            "example": 15
+          },
+          "pagina_atual": {
+            "type": "integer",
+            "example": 1
+          },
+          "ultima_pagina": {
+            "type": "integer",
+            "example": 8
+          }
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Total de itens retornados",
+            "example": 5
+          }
+        }
+      },
+      "CoberturaEstados": {
+        "type": "object",
+        "description": "Estado de cobertura por tipo de dado. Valores: coberto (servido para toda a competição), parcial (só parte, ex.: fase de grupos) ou em-breve (ainda não disponível).",
+        "properties": {
+          "classificacao": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          },
+          "rodadas": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          },
+          "partidas": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          },
+          "ao_vivo": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          },
+          "escalacoes": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          },
+          "estatisticas": {
+            "type": "string",
+            "enum": [
+              "coberto",
+              "parcial",
+              "em-breve"
+            ]
+          }
+        }
+      },
+      "CoberturaCampeonato": {
+        "type": "object",
+        "properties": {
+          "campeonato_id": {
+            "type": "integer",
+            "example": 3
+          },
+          "slug": {
+            "type": "string",
+            "nullable": true,
+            "example": "brasileirao-serie-a"
+          },
+          "nome": {
+            "type": "string",
+            "example": "Brasileirão Série A"
+          },
+          "temporada": {
+            "type": "string",
+            "example": "2026"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "pontos-corridos",
+              "mata-mata"
+            ]
+          },
+          "regiao": {
+            "type": "string",
+            "nullable": true,
+            "example": "nacional"
+          },
+          "logo_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "cobertura": {
+            "$ref": "#/components/schemas/CoberturaEstados"
+          }
+        }
+      },
+      "FinalizacaoPartida": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1431,
+            "description": "Identificador estável do chute entre sincronizações."
+          },
+          "minuto": {
+            "type": "integer",
+            "nullable": true,
+            "example": 85
+          },
+          "acrescimo": {
+            "type": "integer",
+            "nullable": true,
+            "example": null,
+            "description": "Minuto adicional quando o chute saiu nos acréscimos (90 + 9)."
+          },
+          "lado": {
+            "type": "string",
+            "enum": [
+              "mandante",
+              "visitante"
+            ],
+            "example": "visitante"
+          },
+          "jogador_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2028,
+            "description": "Mesmo id de /v1/jogadores/{id} e da escalação."
+          },
+          "jogador": {
+            "type": "string",
+            "example": "Samuel Lino"
+          },
+          "goleiro_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 4104,
+            "description": "Goleiro adversário que enfrentou o chute."
+          },
+          "goleiro": {
+            "type": "string",
+            "nullable": true,
+            "example": "Léo Jardim"
+          },
+          "resultado": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "gol",
+              "defesa",
+              "fora",
+              "bloqueado",
+              "trave"
+            ],
+            "example": "gol"
+          },
+          "situacao": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "regular",
+              "assistida",
+              "escanteio",
+              "bola_parada",
+              "falta",
+              "contra_ataque",
+              "penalti"
+            ],
+            "example": "regular"
+          },
+          "penalti": {
+            "type": "boolean",
+            "example": false,
+            "description": "true em cobrança de pênalti, convertida ou não — filtro para npxG."
+          },
+          "gols_esperados": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 0.1415,
+            "description": "xG do chute."
+          },
+          "gols_esperados_no_alvo": {
+            "type": "number",
+            "format": "float",
+            "nullable": true,
+            "example": 0.8,
+            "description": "xGoT do chute; null quando não foi no alvo (fora, bloqueado, trave)."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "API Key não fornecida ou inválida",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErroAuth"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Plano insuficiente",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErroPlano"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Recurso não encontrado",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "Parâmetro obrigatório ausente ou inválido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "erro": {
+                  "type": "string",
+                  "example": "Parâmetro obrigatório"
+                },
+                "mensagem": {
+                  "type": "string",
+                  "example": "Informe ao menos 2 caracteres no parâmetro ?q= para buscar times."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "operationId": "statusApi",
+        "summary": "Status da API",
+        "description": "Retorna o status atual da API, a versão e o ambiente. Endpoint público, não requer autenticação.",
+        "tags": [
+          "Status"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Status da API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "operacional"
+                    },
+                    "versao": {
+                      "type": "string",
+                      "example": "1.0.0"
+                    },
+                    "ambiente": {
+                      "type": "string",
+                      "example": "producao"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "perfilApiKey",
+        "summary": "Perfil da API Key",
+        "description": "Retorna informações do perfil da API Key autenticada, incluindo plano, limites e consumo atual.",
+        "tags": [
+          "Perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Informações do perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plano": {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "pro",
+                            "enterprise"
+                          ],
+                          "example": "free"
+                        },
+                        "limites": {
+                          "type": "object",
+                          "properties": {
+                            "requisicoes": {
+                              "type": "integer",
+                              "example": 1000,
+                              "description": "Limite de requisições no período"
+                            },
+                            "periodo": {
+                              "type": "string",
+                              "example": "dia",
+                              "description": "Período do limite (dia ou mês)"
+                            }
+                          }
+                        },
+                        "consumo": {
+                          "type": "object",
+                          "properties": {
+                            "requisicoes_utilizadas": {
+                              "type": "integer",
+                              "example": 150
+                            },
+                            "requisicoes_restantes": {
+                              "type": "integer",
+                              "example": 850
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/perfil/estatisticas": {
+      "get": {
+        "operationId": "estatisticasPerfil",
+        "summary": "Estatísticas de uso da API Key",
+        "description": "Retorna estatísticas detalhadas de uso da API Key autenticada, incluindo tempo médio de resposta e histórico de requisições recentes.",
+        "tags": [
+          "Perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Estatísticas de uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "tempo_medio_resposta_ms": {
+                          "type": "number",
+                          "example": 45.2,
+                          "description": "Tempo médio de resposta em milissegundos"
+                        },
+                        "total_requisicoes": {
+                          "type": "integer",
+                          "example": 1520,
+                          "description": "Total de requisições realizadas"
+                        },
+                        "ultimas_requisicoes": {
+                          "type": "array",
+                          "description": "Últimas requisições realizadas",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "endpoint": {
+                                "type": "string",
+                                "example": "/v1/campeonatos"
+                              },
+                              "metodo": {
+                                "type": "string",
+                                "example": "GET"
+                              },
+                              "status_code": {
+                                "type": "integer",
+                                "example": 200
+                              },
+                              "tempo_resposta_ms": {
+                                "type": "number",
+                                "example": 32.5
+                              },
+                              "data_hora": {
+                                "type": "string",
+                                "format": "date-time",
+                                "example": "2026-03-26T14:30:00-03:00"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos": {
+      "get": {
+        "operationId": "listarCampeonatos",
+        "summary": "Listar campeonatos",
+        "description": "Retorna todos os campeonatos cadastrados. Suporta filtros por temporada, status e tipo.",
+        "tags": [
+          "Campeonatos"
+        ],
+        "parameters": [
+          {
+            "name": "temporada",
+            "in": "query",
+            "description": "Filtrar por ano da temporada",
+            "schema": {
+              "type": "string",
+              "example": "2026"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filtrar por status do campeonato",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "andamento",
+                "encerrado",
+                "agendado"
+              ]
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "Filtrar por tipo de disputa",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pontos-corridos",
+                "mata-mata"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de campeonatos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Campeonato"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{id}": {
+      "get": {
+        "operationId": "buscarCampeonato",
+        "summary": "Detalhes do campeonato",
+        "description": "Retorna os dados de um campeonato específico pelo ID.",
+        "tags": [
+          "Campeonatos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados do campeonato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Campeonato"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/cobertura": {
+      "get": {
+        "operationId": "listarCobertura",
+        "summary": "Cobertura por campeonato",
+        "description": "Retorna, para cada campeonato da temporada, o estado real de cobertura de cada tipo de dado — calculado a partir dos dados no banco, não do formato da competição.",
+        "tags": [
+          "Cobertura"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "temporada",
+            "in": "query",
+            "description": "Filtrar por ano da temporada (padrão: ano atual)",
+            "schema": {
+              "type": "string",
+              "example": "2026"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cobertura de todos os campeonatos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CoberturaCampeonato"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/cobertura": {
+      "get": {
+        "operationId": "coberturaCampeonato",
+        "summary": "Cobertura de um campeonato",
+        "description": "Retorna o estado de cobertura de cada tipo de dado para um único campeonato.",
+        "tags": [
+          "Cobertura"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cobertura do campeonato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CoberturaCampeonato"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/fases": {
+      "get": {
+        "operationId": "listarFases",
+        "summary": "Fases do campeonato",
+        "description": "Retorna todas as fases de um campeonato mata-mata, ordenadas pela sequência. Cada fase inclui navegação para a fase anterior e a próxima.",
+        "tags": [
+          "Fases"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de fases",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fase"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 5
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/fases/{faseId}": {
+      "get": {
+        "operationId": "buscarFase",
+        "summary": "Detalhes de uma fase",
+        "description": "Retorna os detalhes de uma fase específica, incluindo chaves com partidas de ida e volta (mata-mata) ou rodadas (pontos corridos).",
+        "tags": [
+          "Fases"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 2
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalhes da fase com chaves e partidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Fase"
+                        },
+                        {
+                          "type": "object",
+                          "description": "No detalhe, chaves e rodadas vêm populados em vez de arrays vazios.",
+                          "properties": {
+                            "chaves": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Chave"
+                              }
+                            },
+                            "rodadas": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/RodadaResumo"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/fases/{faseId}/tabela": {
+      "get": {
+        "operationId": "tabelaFase",
+        "summary": "Tabela de classificação da fase",
+        "description": "Retorna a tabela de classificação de uma fase específica de um campeonato. Útil para fases de grupos ou fases com pontos corridos dentro de um campeonato mata-mata.",
+        "tags": [
+          "Campeonatos"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 2
+            }
+          },
+          {
+            "name": "faseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tabela de classificação da fase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer"
+                        },
+                        "campeonato_nome": {
+                          "type": "string"
+                        },
+                        "fase_id": {
+                          "type": "integer"
+                        },
+                        "fase_nome": {
+                          "type": "string"
+                        },
+                        "temporada": {
+                          "type": "string"
+                        },
+                        "classificacao": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LinhaTabela"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/chave": {
+      "get": {
+        "operationId": "chaveCampeonato",
+        "summary": "Chave do campeonato mata-mata",
+        "description": "Retorna a chave (bracket) completa de um campeonato mata-mata, com todas as fases e confrontos organizados em formato de chaveamento eliminatório.",
+        "tags": [
+          "Campeonatos"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chave do campeonato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "campeonato_nome": {
+                          "type": "string",
+                          "example": "Copa do Brasil"
+                        },
+                        "temporada": {
+                          "type": "string",
+                          "example": "2026"
+                        },
+                        "fases": {
+                          "type": "array",
+                          "items": {
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/FaseResumo"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "chaves": {
+                                    "type": "array",
+                                    "items": {
+                                      "$ref": "#/components/schemas/Chave"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/rodadas": {
+      "get": {
+        "operationId": "listarRodadas",
+        "summary": "Rodadas do campeonato",
+        "description": "Retorna todas as rodadas de um campeonato, ordenadas por número, incluindo as partidas de cada rodada com placares e status.",
+        "tags": [
+          "Rodadas"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de rodadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Rodada"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 3
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/partidas": {
+      "get": {
+        "operationId": "listarPartidas",
+        "summary": "Partidas do campeonato",
+        "description": "Lista todas as partidas de um campeonato. Filtre por rodada, status, time ou intervalo de datas.",
+        "tags": [
+          "Partidas"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "rodada",
+            "in": "query",
+            "description": "Filtrar por número da rodada",
+            "schema": {
+              "type": "integer",
+              "example": 3
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filtrar por status da partida",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aguardando",
+                "ao_vivo",
+                "encerrado",
+                "adiado"
+              ]
+            }
+          },
+          {
+            "name": "time_id",
+            "in": "query",
+            "description": "Filtrar por time (mandante ou visitante)",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "data_inicio",
+            "in": "query",
+            "description": "Data mínima (formato YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-01"
+            }
+          },
+          {
+            "name": "data_fim",
+            "in": "query",
+            "description": "Data máxima (formato YYYY-MM-DD)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-03-31"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "description": "Número da página (padrão: 1)",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "por_pagina",
+            "in": "query",
+            "description": "Itens por página (padrão: 15, máximo: 100)",
+            "schema": {
+              "type": "integer",
+              "default": 15,
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de partidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Partida"
+                      }
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/MetaPaginacao"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "campeonato_id": {
+                              "type": "integer",
+                              "example": 1
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/partidas/ao-vivo": {
+      "get": {
+        "operationId": "partidasAoVivo",
+        "summary": "Partidas ao vivo",
+        "description": "Retorna todas as partidas com status `ao_vivo` no momento. Atualizado a cada 15 segundos via cache.",
+        "tags": [
+          "Partidas"
+        ],
+        "responses": {
+          "200": {
+            "description": "Partidas em andamento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/Partida"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "campeonato": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "integer"
+                                  },
+                                  "nome": {
+                                    "type": "string"
+                                  },
+                                  "temporada": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "example": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/partidas/{id}/eventos": {
+      "get": {
+        "operationId": "eventosPartida",
+        "summary": "Eventos de uma partida",
+        "description": "Retorna os eventos da partida (gols, gols contra, pênaltis, cartões e substituições) ordenados por minuto. Cache de 15 segundos para partidas ao vivo e 60 segundos para as demais. Retorna 404 quando a partida não existe.",
+        "tags": [
+          "Partidas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de eventos da partida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "gol",
+                              "gol_contra",
+                              "penalti",
+                              "cartao_amarelo",
+                              "cartao_vermelho",
+                              "substituicao"
+                            ],
+                            "example": "gol"
+                          },
+                          "jogador": {
+                            "type": "string",
+                            "nullable": true,
+                            "example": "Lionel Messi"
+                          },
+                          "time_nome": {
+                            "type": "string",
+                            "example": "Argentina"
+                          },
+                          "minuto": {
+                            "type": "integer",
+                            "nullable": true,
+                            "example": 74
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "partida_id": {
+                          "type": "integer",
+                          "example": 8280
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 9
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/partidas/{id}/estatisticas": {
+      "get": {
+        "operationId": "estatisticasPartida",
+        "summary": "Estatísticas de uma partida",
+        "description": "Retorna estatísticas detalhadas por lado: finalizações (total, no gol, fora, na trave, bloqueadas), pênaltis, escanteios, faltas, impedimentos, cartões, defesas, desarmes, passes (total, errados) e precisão de passes. Observação: posse de bola não é fornecida pela fonte atual e vem nula.",
+        "tags": [
+          "Partidas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estatísticas da partida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "partida_id": {
+                          "type": "integer"
+                        },
+                        "time_mandante": {
+                          "$ref": "#/components/schemas/TimeResumo"
+                        },
+                        "time_visitante": {
+                          "$ref": "#/components/schemas/TimeResumo"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "encerrado"
+                        },
+                        "estatisticas": {
+                          "type": "object",
+                          "properties": {
+                            "mandante": {
+                              "$ref": "#/components/schemas/EstatisticaTime"
+                            },
+                            "visitante": {
+                              "$ref": "#/components/schemas/EstatisticaTime"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/partidas/{id}/escalacao": {
+      "get": {
+        "operationId": "escalacaoPartida",
+        "summary": "Escalação de uma partida",
+        "description": "Retorna a escalação de cada lado: formação, técnico, titulares e reservas (com número, posição e substituições). Disponível a partir do pré-jogo, quando a fonte confirma a escalação. Retorna 404 quando não há escalação para a partida.",
+        "tags": [
+          "Partidas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Escalação da partida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "partida_id": {
+                          "type": "integer"
+                        },
+                        "time_mandante": {
+                          "$ref": "#/components/schemas/TimeResumo"
+                        },
+                        "time_visitante": {
+                          "$ref": "#/components/schemas/TimeResumo"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "ao_vivo"
+                        },
+                        "escalacoes": {
+                          "type": "object",
+                          "properties": {
+                            "mandante": {
+                              "$ref": "#/components/schemas/EscalacaoTime"
+                            },
+                            "visitante": {
+                              "$ref": "#/components/schemas/EscalacaoTime"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/partidas/{id}/finalizacoes": {
+      "get": {
+        "operationId": "finalizacoesPartida",
+        "summary": "Finalizações de uma partida (xG/xGoT por chute)",
+        "description": "Retorna as finalizações da partida, uma por chute, com gols esperados (xG) e gols esperados no alvo (xGoT), ordenadas por minuto. Disponível depois do apito final; responde 404 antes disso, quando a partida não existe ou quando a coleta não traz esse dado. Cache de 60 segundos.",
+        "tags": [
+          "Partidas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 3027
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de finalizações da partida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FinalizacaoPartida"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "partida_id": {
+                          "type": "integer",
+                          "example": 3027
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 29
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/tabela": {
+      "get": {
+        "operationId": "tabelaClassificacao",
+        "summary": "Tabela de classificação",
+        "description": "Retorna a tabela de classificação completa de um campeonato, ordenada por posição.",
+        "tags": [
+          "Tabela"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tabela de classificação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer"
+                        },
+                        "campeonato_nome": {
+                          "type": "string"
+                        },
+                        "temporada": {
+                          "type": "string"
+                        },
+                        "classificacao": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/LinhaTabela"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/times": {
+      "get": {
+        "operationId": "buscarTimes",
+        "summary": "Buscar times por nome ou sigla",
+        "description": "Pesquisa clubes e seleções pelo nome ou sigla. O parâmetro  é obrigatório com ao menos 2 caracteres. Retorna no máximo 20 resultados, sem paginação.",
+        "tags": [
+          "Times"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Termo de busca por nome ou sigla do time (mínimo 2 caracteres, case-insensitive)",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "example": "Fla"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "description": "Filtra por tipo de time",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "clube",
+                "selecao"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de times encontrados (máximo 20)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Time"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/campeonatos/{campeonatoId}/artilharia": {
+      "get": {
+        "operationId": "artilhariaCampeonato",
+        "summary": "Artilheiros do campeonato",
+        "description": "Retorna os artilheiros de um campeonato, ordenados por número de gols (decrescente). Jogadores com 0 gols são excluídos.",
+        "tags": [
+          "Jogadores"
+        ],
+        "parameters": [
+          {
+            "name": "campeonatoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de artilheiros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Jogador"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "campeonato_id": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "campeonato_nome": {
+                          "type": "string",
+                          "example": "Campeonato Brasileiro Série A"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 20
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/times/{timeId}/jogadores": {
+      "get": {
+        "operationId": "jogadoresPorTime",
+        "summary": "Jogadores de um time",
+        "description": "Retorna todos os jogadores de um time específico, ordenados por posição e nome.",
+        "tags": [
+          "Times"
+        ],
+        "parameters": [
+          {
+            "name": "timeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de jogadores do time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Jogador"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "example": 25
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/jogadores": {
+      "get": {
+        "operationId": "buscarJogadores",
+        "summary": "Buscar jogadores por nome",
+        "description": "Pesquisa jogadores pelo nome. O parâmetro  é obrigatório com ao menos 2 caracteres. Retorna no máximo 20 resultados, sem paginação.",
+        "tags": [
+          "Jogadores"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Busca parcial pelo nome do jogador (mínimo 2 caracteres, case-insensitive)",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "example": "Pedro"
+            }
+          },
+          {
+            "name": "time_id",
+            "in": "query",
+            "description": "Restringe a busca a um time específico",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "posicao",
+            "in": "query",
+            "description": "Filtra por posição",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "goleiro",
+                "zagueiro",
+                "lateral",
+                "volante",
+                "meia",
+                "atacante"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de jogadores encontrados (máximo 20)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Jogador"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/jogadores/{id}": {
+      "get": {
+        "operationId": "buscarJogador",
+        "summary": "Detalhes de um jogador",
+        "description": "Retorna os dados de um jogador específico pelo ID.",
+        "tags": [
+          "Jogadores"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dados do jogador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Jogador"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Status",
+      "description": "Status e saúde da API"
+    },
+    {
+      "name": "Perfil",
+      "description": "Informações e estatísticas da API Key autenticada"
+    },
+    {
+      "name": "Campeonatos",
+      "description": "Gerenciamento e consulta de campeonatos"
+    },
+    {
+      "name": "Fases",
+      "description": "Fases de campeonatos mata-mata (chaves, ida e volta)"
+    },
+    {
+      "name": "Rodadas",
+      "description": "Rodadas e jogos de cada rodada"
+    },
+    {
+      "name": "Partidas",
+      "description": "Partidas, placares ao vivo e eventos"
+    },
+    {
+      "name": "Tabela",
+      "description": "Tabela de classificação"
+    },
+    {
+      "name": "Times",
+      "description": "Clubes participantes"
+    },
+    {
+      "name": "Jogadores",
+      "description": "Jogadores e elencos dos clubes"
+    },
+    {
+      "name": "Cobertura",
+      "description": "Cobertura real de dados por campeonato (o que a API entrega)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Dados e cache (regeneraveis a partir das fontes)
+data/
+cache/
+*.db
+*.db-wal
+*.db-shm
+*.parquet
+*.duckdb
+
+# Chaves de API - nunca versionar
+.env
+.env.*
+*.key
+secrets/
+
+# Artefatos de modelo
+artifacts/
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+
+# Coverage
+.coverage
+htmlcov/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
