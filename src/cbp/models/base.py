@@ -6,9 +6,10 @@ import hashlib
 import json
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from functools import wraps
 from typing import Any
 
 import numpy as np
@@ -124,6 +125,25 @@ class BaseMatchModel(ABC):
     """Interface comum de modelos de resultado de partida (P1: H/D/A)."""
 
     classes: tuple[str, str, str] = CANONICAL_CLASSES
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        fit = cls.__dict__.get("fit")
+        if fit is not None and not getattr(fit, "__isabstractmethod__", False):
+            @wraps(fit)
+            def guarded_fit(self: BaseMatchModel, *args: Any, **fit_kwargs: Any) -> Any:
+                meta = getattr(self, "_metadata", None)
+                if getattr(self, "_fit_locked", False) or (meta is not None and meta.frozen):
+                    raise RuntimeError("Modelo congelado: refit proibido; exige novo bundle e calibracao independente.")
+                return fit(self, *args, **fit_kwargs)
+            cls.fit = guarded_fit
+
+    def freeze(self) -> None:
+        """Bloqueia refit inclusive nas referencias expostas pelo bundle."""
+        self._fit_locked = True
+        if getattr(self, "_metadata", None) is not None:
+            self._metadata = replace(self._metadata, frozen=True)
+
 
     @property
     @abstractmethod

@@ -14,11 +14,14 @@ Persiste sem pickle:
 from __future__ import annotations
 
 import json
+import hashlib
+import shutil
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
+from types import MappingProxyType
 
 import numpy as np
 import pandas as pd
@@ -78,6 +81,16 @@ class P1BundleManifest:
     frozen: bool
     runtime_versions: dict[str, str]
     meta_learner_state: dict[str, Any]
+    calibration_status: str = "not_calibrated"
+    calibration_method: str | None = None
+    calibration_state: dict[str, Any] | None = None
+    calibration_ids_sha256: str | None = None
+    calibration_seed: int | None = None
+    calibration_start_utc: str | None = None
+    calibration_end_utc: str | None = None
+    calibration_selection: dict[str, Any] | None = None
+    auxiliary_xg_manifest: dict[str, Any] | None = None
+    auxiliary_xg_files_sha256: dict[str, str] | None = None
 
     def __post_init__(self) -> None:
         if tuple(self.classes) != CANONICAL_CLASSES:
@@ -105,6 +118,16 @@ class P1BundleManifest:
             "frozen": self.frozen,
             "runtime_versions": dict(self.runtime_versions),
             "meta_learner_state": dict(self.meta_learner_state),
+            "calibration_status": self.calibration_status,
+            "calibration_method": self.calibration_method,
+            "calibration_state": self.calibration_state,
+            "calibration_ids_sha256": self.calibration_ids_sha256,
+            "calibration_seed": self.calibration_seed,
+            "calibration_start_utc": self.calibration_start_utc,
+            "calibration_end_utc": self.calibration_end_utc,
+            "calibration_selection": self.calibration_selection,
+            "auxiliary_xg_manifest": self.auxiliary_xg_manifest,
+            "auxiliary_xg_files_sha256": self.auxiliary_xg_files_sha256,
         }
 
     @classmethod
@@ -133,7 +156,34 @@ class P1BundleManifest:
             frozen=bool(payload.get("frozen", False)),
             runtime_versions={str(k): str(v) for k, v in payload["runtime_versions"].items()},
             meta_learner_state=dict(payload["meta_learner_state"]),
+            **{k: payload[k] for k in (
+                "calibration_status", "calibration_method", "calibration_state",
+                "calibration_ids_sha256", "calibration_seed", "calibration_start_utc",
+                "calibration_end_utc", "calibration_selection", "auxiliary_xg_manifest",
+                "auxiliary_xg_files_sha256",
+            ) if k in payload},
         )
+
+
+def hash_auxiliary_files(root: Path | str) -> dict[str, str]:
+    """Hash de todos os arquivos do auxiliar; nao desserializa objetos Python."""
+    path = Path(root)
+    if not path.is_dir() or not (path / "bundle_manifest.json").is_file():
+        raise BundleCompatibilityError("Bundle auxiliar de xG ausente ou incompleto.")
+    return {p.relative_to(path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(path.rglob("*")) if p.is_file()}
+
+
+def _validate_auxiliary(root: Path, manifest: P1BundleManifest) -> None:
+    if manifest.auxiliary_xg_files_sha256 is None:
+        if manifest.auxiliary_xg_manifest is not None:
+            raise BundleCompatibilityError("Manifest auxiliar sem hashes de arquivos.")
+        return
+    if hash_auxiliary_files(root) != manifest.auxiliary_xg_files_sha256:
+        raise BundleCompatibilityError("Hash do auxiliar xG diverge do pipeline congelado.")
+    raw = json.loads((root / "bundle_manifest.json").read_text(encoding="utf-8"))
+    if raw != manifest.auxiliary_xg_manifest or raw.get("model_version") != manifest.xg_model_version:
+        raise BundleCompatibilityError("Versao/manifest auxiliar xG diverge do bundle P1.")
 
 
 def _infer_model_type(model: BaseMatchModel) -> str:
@@ -165,6 +215,7 @@ class P1EnsembleBundle:
         base_models: Mapping[str, BaseMatchModel],
         meta_learner: StackedEnsemble,
         manifest: P1BundleManifest,
+        auxiliary_xg_bundle_dir: Path | str | None = None,
     ) -> None:
         if tuple(base_models.keys()) != manifest.base_model_names:
             raise ValueError(
@@ -179,6 +230,20 @@ class P1EnsembleBundle:
         self._base_models: dict[str, BaseMatchModel] = dict(base_models)
         self._meta_learner: StackedEnsemble = meta_learner
         self._manifest: P1BundleManifest = manifest
+        self._calibration_locked = manifest.frozen
+        self._auxiliary_xg_bundle_dir = Path(auxiliary_xg_bundle_dir) if auxiliary_xg_bundle_dir else None
+        self._calibrator = None
+        if manifest.calibration_state is not None:
+            from cbp.models.calibration import calibrator_from_dict
+            self._calibrator = calibrator_from_dict(manifest.calibration_state)
+            if self._calibrator.method_name != manifest.calibration_method:
+                raise BundleCompatibilityError("Metodo e estado do calibrador divergem.")
+        if manifest.frozen:
+            for model in self._base_models.values():
+                model.freeze()
+            self._meta_learner.freeze()
+            if self._calibrator is not None:
+                self._calibrator.freeze()
 
     @property
     def manifest(self) -> P1BundleManifest:
@@ -186,7 +251,7 @@ class P1EnsembleBundle:
 
     @property
     def base_models(self) -> Mapping[str, BaseMatchModel]:
-        return self._base_models
+        return MappingProxyType(self._base_models)
 
     @property
     def meta_learner(self) -> StackedEnsemble:
@@ -210,8 +275,17 @@ class P1EnsembleBundle:
         auxiliary_xg_cutoff_utc: str | None = None,
         xg_model_version: str | None = None,
         frozen: bool = False,
+        auxiliary_xg_bundle_dir: Path | str | None = None,
     ) -> P1EnsembleBundle:
         names = tuple(str(k) for k in base_models.keys())
+        aux_manifest = None
+        aux_hashes = None
+        if auxiliary_xg_bundle_dir is not None:
+            aux_path = Path(auxiliary_xg_bundle_dir)
+            aux_hashes = hash_auxiliary_files(aux_path)
+            aux_manifest = json.loads((aux_path / "bundle_manifest.json").read_text(encoding="utf-8"))
+            if aux_manifest.get("model_version") != xg_model_version:
+                raise BundleCompatibilityError("Versao do auxiliar fornecido diverge de xg_model_version.")
         manifest = P1BundleManifest(
             schema_version=BUNDLE_SCHEMA_VERSION,
             bundle_version=bundle_version,
@@ -233,13 +307,52 @@ class P1EnsembleBundle:
             frozen=bool(frozen),
             runtime_versions=collect_runtime_versions(),
             meta_learner_state=meta_learner.to_dict(),
+            auxiliary_xg_manifest=aux_manifest,
+            auxiliary_xg_files_sha256=aux_hashes,
         )
-        return cls(base_models=base_models, meta_learner=meta_learner, manifest=manifest)
+        return cls(base_models=base_models, meta_learner=meta_learner, manifest=manifest,
+                   auxiliary_xg_bundle_dir=auxiliary_xg_bundle_dir)
 
-    def save(self, artifact_dir: Path | str) -> Path:
+    def with_calibration(
+        self, *, calibrator: Any, calibration_status: str, calibration_method: str | None,
+        calibration_ids_sha256: str, calibration_seed: int, freeze: bool = True,
+        calibration_start_utc: str | None = None, calibration_end_utc: str | None = None,
+        calibration_selection: dict[str, Any] | None = None,
+    ) -> P1EnsembleBundle:
+        if self.manifest.frozen or self._calibration_locked:
+            raise RuntimeError("Bundle congelado: recalibracao proibida.")
+        if calibrator is not None and calibrator.method_name != calibration_method:
+            raise BundleCompatibilityError("Metodo de calibracao diverge do calibrador.")
+        if freeze:
+            self._calibration_locked = True
+            self._meta_learner.freeze()
+            if calibrator is not None:
+                calibrator.freeze()
+        manifest = replace(
+            self.manifest, frozen=bool(freeze), calibration_status=calibration_status,
+            calibration_method=calibration_method,
+            calibration_state=calibrator.to_dict() if calibrator is not None else None,
+            calibration_ids_sha256=calibration_ids_sha256, calibration_seed=calibration_seed,
+            calibration_start_utc=calibration_start_utc, calibration_end_utc=calibration_end_utc,
+            calibration_selection=calibration_selection,
+            meta_learner_state=self._meta_learner.to_dict(),
+        )
+        return type(self)(base_models=self._base_models, meta_learner=self._meta_learner,
+                          manifest=manifest, auxiliary_xg_bundle_dir=self._auxiliary_xg_bundle_dir)
+
+    def save(self, artifact_dir: Path | str, *, auxiliary_xg_bundle_dir: Path | str | None = None) -> Path:
         """Persiste todos os modelos base + meta-aprendiz + manifesto sem pickle."""
         out_dir = Path(artifact_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
+        aux_source = Path(auxiliary_xg_bundle_dir) if auxiliary_xg_bundle_dir else self._auxiliary_xg_bundle_dir
+        if self.manifest.auxiliary_xg_files_sha256 is not None:
+            if aux_source is None:
+                raise BundleCompatibilityError("Bundle P1 exige arquivos auxiliares de xG.")
+            _validate_auxiliary(aux_source, self.manifest)
+            aux_target = out_dir / "auxiliary_xg"
+            if aux_source.resolve() != aux_target.resolve():
+                shutil.copytree(aux_source, aux_target, dirs_exist_ok=True)
+            _validate_auxiliary(aux_target, self.manifest)
         base_root = out_dir / "base_models"
         base_root.mkdir(parents=True, exist_ok=True)
 
@@ -264,8 +377,12 @@ class P1EnsembleBundle:
             m_type = manifest.base_model_types[name]
             base_models[name] = _load_base_model(m_type, in_dir / "base_models" / name, device=device)
 
+        aux_path = in_dir / "auxiliary_xg"
+        if manifest.auxiliary_xg_files_sha256 is not None:
+            _validate_auxiliary(aux_path, manifest)
         meta_learner = StackedEnsemble.from_dict(manifest.meta_learner_state)
-        return cls(base_models=base_models, meta_learner=meta_learner, manifest=manifest)
+        return cls(base_models=base_models, meta_learner=meta_learner, manifest=manifest,
+                   auxiliary_xg_bundle_dir=aux_path if manifest.auxiliary_xg_files_sha256 is not None else None)
 
     def validate_snapshot_compatibility(self, snapshot: FeatureStoreSnapshot) -> None:
         """Valida contrato completo do FeatureStoreSnapshot contra o manifesto do bundle."""
@@ -319,6 +436,8 @@ class P1EnsembleBundle:
 
         meta_X = np.hstack(base_prob_blocks)
         ensemble_probs = self._meta_learner.predict_proba(meta_X)
+        if self._calibrator is not None:
+            ensemble_probs = self._calibrator.transform(ensemble_probs)
 
         out: dict[str, Any] = {
             "match_id": match_ids,

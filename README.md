@@ -213,6 +213,20 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m cbp.models.oof --develop --trials 20 --output-dir artifacts/oof --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 ```
 
+## Calibração pós-hoc e avaliação sem fit (`cbp.models.calibration`, `cbp.models.evaluation`, etapa 17)
+
+- **Calibradores multiclasse (`src/cbp/models/calibration.py`):** `TemperatureScaling` (padrão) opera sobre log-probabilidades clipadas com `T > 0` e garante identidade exata para `T == 1.0`; `MulticlassIsotonicCalibrator` (opcional) aplica PAVA por classe em CUDA com renormalização, fallback explícito quando a soma degenera e nota de que **não** preserva argmax/ranking. Ambos serializam em JSON puro (sem pickle) e, uma vez congelados, recusam qualquer `fit` posterior (`RuntimeError`).
+- **Seleção estritamente anterior ao bloco reservado:** `select_calibration_method_internal(...)` compara `temperature` / `isotonic` / `none` por Log-Loss médio em splits temporais internos construídos sobre a matriz OOF **anterior** ao bloco reservado de 2025, usando `build_meta_temporal_splits`. Rejeita `2026`, IDs proibidos, kickoff `>= calibration_cutoff_utc`, temporadas fora de `2022–2025`, duplicatas e kickoffs fora de ordem; registra `selection_ids_sha256` e `selection_end_utc` como prova de que a seleção não tocou o bloco reservado.
+- **Ajuste exclusivo no bloco reservado e congelamento (§14, R17):** `fit_and_freeze_calibrated_bundle(...)` exige que os modelos base e o meta-aprendiz tenham sido ajustados **antes** do cutoff `T-24h` do bloco reservado (hashes de IDs de treino e de OOF conferidos contra o manifesto), que o auxiliar de xG do bundle seja o regime `pre_p1_calibration` com hashes de arquivos íntegros e que `calibration_cutoff_utc` do auxiliar coincida com o artefato efetivo. O bundle resultante é congelado (`frozen=True`), o calibrador é aplicado em `predict_proba_from_snapshot(...)` e qualquer `fit` posterior — inclusive via `bundle.base_models[...]` — é recusado.
+- **Portão de classes ausentes:** se o bloco reservado não contiver as três classes `H/D/A`, o bundle é congelado **sem** calibrador e com estado explícito (`calibration_status="uncalibrated_missing_class"`); com `block_on_missing_class=True` a publicação é bloqueada. Nada é calibrado silenciosamente.
+- **Avaliação sem fit (`src/cbp/models/evaluation.py`):** `evaluate_ensemble(...)` mede Log-Loss, Brier, ECE, acurácia e recall por classe, bins de confiabilidade (`reliability_bins`) e intervalos de incerteza percentuais por **blocos temporais** (`temporal_block_bootstrap`, reamostragem de blocos-calendário inteiros, não iid). Compara o mercado de forma **pareada**, preservando a cobertura global (partidas sem odds não são excluídas da avaliação global) e expondo explicitamente que o benchmark de fechamento tem horizonte distinto de `T-24h`. `season` e `kickoff_utc` são conferidos como canais independentes: uma partida de 2026 rotulada como 2025 é rejeitada.
+- **Portão do teste reservado:** `mode="final_test_2026"` exige os três bundles `p1`/`p2`/`p3` presentes e **congelados** (`assert_frozen_bundles`) e aceita exclusivamente partidas de 2026; qualquer bundle não congelado bloqueia a avaliação final.
+
+```powershell
+# Testes da etapa 17 (executam em GPU; falham explicitamente sem CUDA)
+.venv/Scripts/python -m pytest tests/models/test_calibration.py tests/models/test_evaluation.py -v
+```
+
 ## Modelo P3: xG pré-jogo (`cbp.models.prematch_xg`, etapa 18)
 
 - **Regressor dual-output não negativo (`src/cbp/models/prematch_xg.py`):** `PreMatchXGRegressor` ajusta dois regressores XGBoost (mandante e visitante) com `TabularFeaturePreprocessor` ajustado estritamente no treino, emitindo duas saídas estritamente não negativas (`xg_home_pred >= 0`, `xg_away_pred >= 0`) exclusivamente a partir de features pré-jogo em `T-24h` (`FeatureStore`). Colunas pós-jogo, alvos realizados, odds de fechamento e xG previsto circular são rejeitados (`PreMatchXGSchemaError`).

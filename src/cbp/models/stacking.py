@@ -249,6 +249,7 @@ class StackedEnsemble:
         self._selected_c: float | None = None
         self._c_selection_scores: dict[str, float] = {}
         self._train_oof_ids_sha256: str | None = None
+        self._frozen: bool = False
 
     @property
     def is_fitted(self) -> bool:
@@ -304,6 +305,9 @@ class StackedEnsemble:
             "non_causal_note": NON_CAUSAL_COEFFICIENTS_NOTE,
         }
 
+    def freeze(self) -> None:
+        self._frozen = True
+
     def _fit_logreg(self, X: np.ndarray, y_idx: np.ndarray, c_val: float) -> _CudaLogisticFit:
         """Minimiza NLL multinomial + L2 exclusivamente em CUDA, sem penalizar intercepto.
 
@@ -344,6 +348,8 @@ class StackedEnsemble:
         calibration_cutoff_utc: datetime | None = None,
     ) -> StackedEnsemble:
         """Seleciona `C` via validacao temporal interna e ajusta regressao logistica multinomial."""
+        if self._frozen:
+            raise RuntimeError("Meta-aprendiz congelado: refit proibido.")
         assert_pre_calibration_oof(
             oof_df,
             forbidden_match_ids=forbidden_match_ids,
@@ -416,6 +422,7 @@ class StackedEnsemble:
             raise RuntimeError("StackedEnsemble nao ajustado.")
         return {
             "type": "stacked_logistic_multinomial",
+            "frozen": self._frozen,
             "solver": "torch_lbfgs_float64",
             "device": "cuda",
             "classes": list(CANONICAL_CLASSES),
@@ -439,6 +446,7 @@ class StackedEnsemble:
             str(k): float(v) for k, v in payload.get("c_selection_scores", {}).items()
         }
         ens._train_oof_ids_sha256 = payload.get("train_oof_ids_sha256")
+        ens._frozen = bool(payload.get("frozen", False))
         if ens._coef.shape != (3, 3 * len(model_names)):
             raise ValueError(f"Shape invalido de coef_: {ens._coef.shape}.")
         return ens
