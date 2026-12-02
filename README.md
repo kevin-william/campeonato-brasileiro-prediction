@@ -190,6 +190,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - **Tuning Bayesiano aninhado (`src/cbp/models/tuning.py`):** `tune_on_inner_folds(...)` e `run_nested_temporal_oof(...)` fornecem interface comum Optuna (orçamento inicial `20` trials com tempo decorrido registrado) reutilizável por XGBoost, DNN e LSTM. A busca executa exclusivamente nas dobras internas estritamente anteriores a cada bloco OOF externo, sem consultar rótulos OOF, bloco reservado de calibração P1 ou teste final `2026`.
 
 - **Predições OOF temporais aninhadas (`src/cbp/models/oof.py`, etapa 15):** `generate_oof(...)` instancia um modelo fresco por dobra externa e por trial interno para cada especificação em `model_specs` (`XGBoost`, `DNN`, `LSTM`), executa o tuning interno estritamente no passado, audita cortes de treino, tuning e xG auxiliar via `FitCutoffAuditor`, e exclui estritamente aquecimento (`warmup`), bloco reservado de calibração P1 (`calibration_p1`) e teste final `2026`. `OOFBundle` persiste `oof_predictions.parquet` + `oof_manifest.json` (sem pickle) com hashes SHA-256 de proveniência (`oof_match_ids_sha256`, `train_ids_sha256`, `tuning_ids_sha256`, `aux_xg_ids_sha256`, exclusões) e validação de integridade no `load()`.
+- **Stacking e artefato de inferência P1 (`src/cbp/models/stacking.py`, `src/cbp/models/bundle.py`, etapa 16):** `StackedEnsemble` (regressão logística multinomial) recebe exclusivamente probabilidades OOF (`3 * n_models` colunas em ordem `H/D/A`, rejeitando features brutas), seleciona `C` em validação temporal interna pré-calibração e expõe coeficientes `(3, 3 * n_models)` com nota explícita de não causalidade. `compare_stacking_baselines_oof(...)` compara fora da amostra `train_frequency_baseline`, `xgboost`, `simple_average`, `weighted_average` e `stacked_logistic`, preservando interseção pareada de mercado. `P1EnsembleBundle` persiste sem pickle os modelos base finais, preprocessadores, meta-aprendiz, `schema_hash`, `cutoff_hours` e `xg_model_version`, permitindo `predict_future_matches(...)` sem retreinamento e bloqueando divergência de contrato (`BundleCompatibilityError`).
 
 ```powershell
 # Treino OOF aninhado por modelo individual (bloqueia 2026)
@@ -237,6 +238,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/models/test_dnn.py -v
 .venv/Scripts/python -m pytest tests/models/test_lstm.py -v
 .venv/Scripts/python -m pytest tests/models/test_oof.py -v
+.venv/Scripts/python -m pytest tests/models/test_stacking.py -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/models/test_prematch_xg.py -v
 .venv/Scripts/python -m pytest tests/ -v
