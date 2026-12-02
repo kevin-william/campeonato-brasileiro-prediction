@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–02)
+## Estado atual (Etapas 00–03)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -17,10 +17,16 @@ Entregue até o momento:
   - DTOs carregam apenas IDs externos (`external_id`, `source`, `fetched_at` UTC); adapters não alocam IDs internos.
   - `SourceAdapter` (`@runtime_checkable Protocol` da §2.1), `SourceCapabilities` verificáveis (sem anunciar `Shot` antes do parser da etapa 08), `UnsupportedCapabilityError` e `SourceRegistry`.
   - `SourcePolicy` (política provisória da §2.5/§11 fora do domínio, injetável em ingestão e store): `merge_metrics` independe da ordem de chegada, preserva todas as observações brutas e divergências, e rejeita fallback entre unidades/definições incompatíveis (isolando-as sob chave própria e marcando ausência na métrica canônica).
+- **Etapa 03 (`sources` HTTP + cache bruto):** Cliente HTTP resiliente (`src/cbp/sources/http.py`) e cache bruto local-first em gzip (`src/cbp/sources/cache.py`):
+  - `HttpClient`: `User-Agent` obrigatório, timeout, autenticação opcional apenas por cabeçalho (parâmetros secretos em URL/cache são bloqueados; logs/erros sanitizados), retry limitado para erros transitórios de transporte, HTTP 429 (`Retry-After` em segundos ou HTTP-date) e HTTP 5xx com backoff exponencial; 4xx permanentes nunca retentam.
+  - `OriginRateAndQuotaManager`: rate limit configurável por origem (ESPN com limite conservador padrão de `60 req/min`; `dadosfutebol` com `10 req/min`, cota diária `100` e mensal `3000`), persistência de cotas em disco e relógio/sleeper injetáveis.
+  - `RawCache`: chave determinística `(source, endpoint, params não secretos)`, blobs gzip imutáveis endereçados por SHA-256 (`blobs/`), metadados imutáveis (`snapshots/`), ponteiro corrente mutável (`pointers/`) e log separado de consultas (`checks/*.jsonl`). Payloads idênticos preservam bytes e `mtime` dos blobs; snapshots finalizados não expiram por TTL.
+  - **Recuperação após interrupção:** escritas usam temp file + `os.replace` atômico; ao retomar após falha, `RawCache.cleanup_orphans()` remove `.tmp` órfãos preservando todos os blobs/ponteiros já confirmados e o arquivo de estado de cotas impede estourar limites na retomada.
 
 ### Limites atuais
-- Ainda não há cliente HTTP/cache bruto, adapters concretos (`dadosfutebol`, `espn`), store SQLite, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 03–21).
+- Ainda não há adapters concretos (`dadosfutebol`, `espn`), store SQLite integrado nesta branch, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 04–21).
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
+- Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede.
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
 
 ## Instalação reproduzível (Windows PowerShell · CPU padrão)
@@ -80,6 +86,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/test_config.py -v
 .venv/Scripts/python -m pytest tests/domain/ -v
 .venv/Scripts/python -m pytest tests/sources/test_base.py -v
+.venv/Scripts/python -m pytest tests/sources/test_http.py tests/sources/test_cache.py -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
 python scripts/gen_tasks.py --check
