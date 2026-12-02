@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from cbp.config import AppConfig, DEFAULT_FOOTBALL_DATA_URL, load_config
 from cbp.sources.base import Capability, SourceCapabilities
@@ -85,13 +86,14 @@ class FootballDataClient:
         ttl_seconds: float | None = _DEFAULT_CSV_TTL_SECONDS,
     ) -> FootballDataFetchResult:
         """Baixa `BRA.csv` via `HttpClient` com cache bruto local-first."""
+        parsed = urlsplit(self._csv_url)
         result = self._http.get(
             source=FOOTBALL_DATA_SOURCE_ID,
-            endpoint="bra_csv",
-            url=self._csv_url,
-            cache_ttl_seconds=ttl_seconds,
+            base_url=f"{parsed.scheme}://{parsed.netloc}",
+            endpoint=parsed.path,
+            ttl_seconds=ttl_seconds,
             force_refresh=force_refresh,
-            immutable=False,
+            finalized=False,
         )
         csv_text = result.body.decode("utf-8-sig", errors="replace")
         return FootballDataFetchResult(
