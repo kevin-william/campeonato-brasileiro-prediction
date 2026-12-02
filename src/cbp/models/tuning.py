@@ -46,6 +46,7 @@ from cbp.eval.walk_forward import (
 from cbp.features.store import FeatureStore, FeatureStoreConfig
 from cbp.features.tabular import TargetMatchSpec
 from cbp.models.base import BaseMatchModel, match_result_label
+from cbp.models.dnn_model import TabularDNNModel, dnn_search_space
 from cbp.models.xgboost_model import XGBoostMatchModel, xgboost_search_space
 from cbp.store import SQLiteDatabase, StoreRepository
 
@@ -438,6 +439,11 @@ app = typer.Typer(
 
 @app.command()
 def main(
+    model_type: str = typer.Option(
+        "xgboost",
+        "--model",
+        help="Modelo base a otimizar em desenvolvimento: 'xgboost' ou 'dnn'.",
+    ),
     develop: bool = typer.Option(
         True,
         "--develop/--no-develop",
@@ -449,6 +455,11 @@ def main(
         min=1,
         help="Orcamento de trials Optuna por dobra externa (padrao: 20).",
     ),
+    device: str = typer.Option(
+        "cpu",
+        "--device",
+        help="Dispositivo PyTorch para DNN ('cpu', 'auto' ou 'cuda').",
+    ),
     db_path: Path | None = typer.Option(None, help="Caminho do SQLite (padrao: CBP_DB_PATH)."),
     splits_config: Path = typer.Option(
         DEFAULT_SPLITS_CONFIG_PATH, help="Arquivo JSON de splits temporais."
@@ -457,15 +468,18 @@ def main(
         None, help="Versao de xG OOF no SQLite (ex: xg_xgb_v1_oof)."
     ),
     save_model_dir: Path | None = typer.Option(
-        None, help="Diretorio opcional para salvar modelo XGBoost ajustado no pool de desenvolvimento."
+        None, help="Diretorio opcional para salvar modelo ajustado no pool de desenvolvimento."
     ),
-    seed: int = typer.Option(42, help="Seed deterministica para Optuna e XGBoost."),
+    seed: int = typer.Option(42, help="Seed deterministica para Optuna, XGBoost e PyTorch."),
 ) -> None:
     """Executa tuning interno Optuna + OOF walk-forward no periodo de desenvolvimento (<= 2025)."""
     if not develop:
         raise typer.BadParameter(
             "Avaliacao final (2026) e bloqueada nesta CLI; use --develop (avaliacao final ocorre na etapa 19)."
         )
+    norm_model = model_type.strip().lower()
+    if norm_model not in ("xgboost", "dnn"):
+        raise typer.BadParameter("model deve ser 'xgboost' ou 'dnn'.")
 
     cfg = load_config()
     resolved_db = db_path or cfg.db_path
@@ -536,14 +550,28 @@ def main(
         y_va = [labels_by_id[mid] for mid in val_ids]
         return X_tr, y_tr, X_va, y_va
 
+    if norm_model == "xgboost":
+        factory: ModelFactory = lambda params: XGBoostMatchModel(
+            hyperparameters={**params, "random_state": seed}
+        )
+        space: SearchSpaceFn = xgboost_search_space
+        defaults: dict[str, Any] = {"random_state": seed}
+    else:
+        factory = lambda params: TabularDNNModel(
+            hyperparameters={**params, "random_state": seed},
+            device=device,
+        )
+        space = dnn_search_space
+        defaults = {"random_state": seed}
+
     oof_res = run_nested_temporal_oof(
         records=records,
         harness=harness,
         fold_data_builder=fold_data_builder,
-        model_factory=lambda params: XGBoostMatchModel(hyperparameters={**params, "random_state": seed}),
-        search_space=xgboost_search_space,
-        default_params={"random_state": seed},
-        model_name="xgboost",
+        model_factory=factory,
+        search_space=space,
+        default_params=defaults,
+        model_name=norm_model,
         budget=TuningBudget(n_trials=trials, seed=seed),
     )
 
@@ -554,7 +582,7 @@ def main(
         part = harness.partition(records)
         dev_pool_ids = [r.match_id for r in part.development_oof_pool]
         last_best = oof_res.fold_results[-1].tuning.best_params
-        final_dev_model = XGBoostMatchModel(hyperparameters={**last_best, "random_state": seed})
+        final_dev_model = factory(last_best)
         final_dev_model.fit(
             tabular_df.loc[dev_pool_ids],
             [labels_by_id[mid] for mid in dev_pool_ids],
