@@ -246,6 +246,32 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m cbp.models.train_prematch_xg --db-path data/cbp.db --artifacts-dir artifacts/p3_prematch_xg --xg-model-version xg_v1
 ```
 
+## P2: distribuição de placares e avaliação final coordenada (`cbp.models.score_distribution`, `cbp.models.final_evaluation`, etapa 19)
+
+- **Distribuição conjunta de placares (`src/cbp/models/score_distribution.py`):** as taxas de xG previstas por P3 são convertidas em lambdas estritamente positivos (`lambdas_from_xg_rates`) e corrigidas pela tabela canônica de Dixon-Coles (1997, JRSS-C 46(2):265-280), que ajusta **apenas** as quatro células de baixa pontuação: `τ(0,0)=1-λμρ`, `τ(0,1)=1+λρ`, `τ(1,0)=1+μρ`, `τ(1,1)=1-ρ`. Essa tabela preserva as marginais Poisson, logo a massa total do modelo é exatamente 1 **sem renormalização** — renormalizar o grid zeraria a cauda e viraria truncamento silencioso, que R19 proíbe.
+- **Restrição de positividade por partida:** `dixon_coles_factors(...)` impõe o intervalo canônico `max(-1/λ, -1/μ) ≤ ρ ≤ min(1/(λμ), 1)` e **rejeita** qualquer `ρ` que tornaria um fator negativo (o limite depende dos lambdas; não é uma constante global). O erro é explícito, com o intervalo válido na mensagem.
+- **Grid adaptativo com cauda contabilizada:** `build_adaptive_score_distribution(...)` cresce o grid até a massa de cauda cair abaixo de `tail_tolerance`; a cauda remanescente é reportada em `tail_prob` e nunca escondida. A massa total (grid + cauda) é sempre 1, verificada a cada construção.
+- **Derivação de mercados:** `prob_exact_score` (placar exato dentro do grid; categoria agregada de cauda para placares fora dele), `over_2_5_prob`, `btts_prob` (soma no grid) e `hda_probs` (H/D/A derivado de P2, renormalizado no grid — contrato herdado de `cbp.eval.metrics.ScoreDistribution`).
+- **Ajuste temporal de escala e `ρ`:** `fit_dixon_coles_params(...)` seleciona o par (escala, ρ) por Log-Loss do placar exato na **validação** temporal, exige validação estritamente posterior ao treino, e **recusa amostras de 2026**.
+- **Bundle congelado sem pickle:** `save_score_distribution_bundle(...)` / `load_score_distribution_bundle(...)` persistem apenas `bundle_manifest.json`; `predict(...)` aplica os parâmetros congelados sem qualquer refit.
+- **Comparação com baseline:** `compare_against_poisson_baseline(...)` usa o Poisson de médias de gols **do treino** como referência; a janela avaliada jamais alimenta o baseline.
+- **P1 e P2 são saídas distintas:** o H/D/A do classificador (P1) e o H/D/A derivado da distribuição de placares (P2) são medidos e reportados separadamente. Não são multiplicados nem harmonizados, e nenhuma consistência entre eles é prometida.
+
+A implementação está entregue; o treino real dos bundles e a avaliação final de 2026 permanecem pendentes. Os testes usam dados sintéticos. O runner ainda precisa implementar o portão persistente antes de ler desfechos e completar as métricas P3/baselines. O índice só considera a tarefa concluída após esses passos.
+
+### Avaliação final de 2026 (`src/cbp/models/final_evaluation.py`)
+
+- **Portão de congelamento:** `run_final_evaluation(...)` exige os três bundles (P1, P2, P3) com `frozen=True`; bundle não congelado bloqueia a avaliação (`TemporalSplitError`).
+- **Janela exclusiva de 2026:** toda partida precisa ter `season=2026` **e** `kickoff_utc` em 2026, e o rótulo precisa ser coerente com o placar. Partida de 2025 é rejeitada.
+- **Sem `fit` nem tuning:** a avaliação apenas mede as saídas já congeladas; o caminho de inferência não chama `fit` (verificado por teste).
+- **Mercado preservado:** a comparação com odds é *pareada* e mantém o universo global — partidas sem odds nunca são excluídas da avaliação global; a taxa de cobertura é reportada.
+- **Persistência:** `save_final_evaluation(...)` grava `report.json` e `manifest.json` sem sobrescrever uma avaliação existente; `load_final_evaluation(...)` confere o SHA-256 antes do carregamento, incluindo as impressões digitais dos três bundles e a limitação de que resultados de 2026 já foram inspecionados durante a investigação inicial — essa exposição é registrada, sem ajuste de modelo.
+
+```powershell
+# Testes da etapa 19 (P2 e avaliação final)
+.venv/Scripts/python -m pytest tests/models/test_score_distribution.py tests/models/test_final_evaluation.py -v
+```
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -283,3 +309,8 @@ Validação do setup CUDA em 2026-12-02: `pytest tests/ -v`: **200 passed**,
 66,76 s, exit 0; `tests/plan_tools`: **20 passed**; geração e excerpts OK.
 Evidência local: `artifacts/setup/cuda-smoke.json`, `pytest-step0-final.log`.
 Smoke reproduzível: `.venv/Scripts/python scripts/verify_cuda.py`.
+
+Validação da implementação da etapa 19 (2026-12-02): **257 testes passaram**,
+129,77 s, exit 0 em CUDA; 20/20 ferramentas do plano, geração e excerpts aprovados.
+Log local: `artifacts/setup/pytest-etapa19-review.log`. Os bundles reais e a avaliação
+final continuam pendentes; nenhuma métrica final real é declarada por esses testes.
