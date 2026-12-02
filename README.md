@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–04)
+## Estado atual (Etapas 00–04, 06)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -27,9 +27,16 @@ Entregue até o momento:
   - `map_rounds` produz DTOs externos preservando placares `None`, timestamps UTC, times embutidos e diagnósticos para status desconhecidos; rejeita divergência de temporada com `SeasonMismatchError` (nunca rotula temporada atual como histórica).
   - Classificação ponto no tempo (`build_standings_table`) reconstrói a tabela exclusivamente com partidas finalizadas anteriores ao `cutoff` UTC (sem usar tabela final atual como feature histórica).
   - CLI `python -m cbp.sources.dadosfutebol --season 2026 --check [--fixture <json>]` (validação offline sem chave ou consulta live exigindo `DADOSFUTEBOL_API_KEY`).
+- **Etapa 06 (`store`):** Persistência SQLite idempotente com schema EAV+proveniência, versionamento e exportação Parquet reproduzível (`src/cbp/store/schema.py`, `src/cbp/store/db.py`, `src/cbp/store/repository.py`):
+  - Schema (`SCHEMA_VERSION = "1.0.0"`) para todas as 12 entidades fechadas do domínio + `PlayerAppearance`, `match_field_provenance`, `external_ref_overrides` (auditoria com autor/motivo/timestamp), `raw_snapshots` (revisões imutáveis por hash), `parser_versions`, `parser_runs`, `xg_model_versions` e `xg_predictions`.
+  - `SQLiteDatabase` com `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL`, controle transacional explícito (`BEGIN IMMEDIATE` / `SAVEPOINT`) e `match_transaction(match_id)` atômica por partida.
+  - `UNIQUE (match_id, entity_id, scope, metric_key, source)` em `match_stats` (excluindo `value` e `fetched_at`): reingestão com timestamp/valor corrigido atualiza o registro corrente in-place sem duplicar; fontes e escopos distintos coexistem.
+  - `match_events` e `shots` indexados por `UNIQUE (source, match_id, source_event_id)` (e helpers determinísticos incluindo `ordem`), preservando múltiplos chutes/gols no mesmo minuto; `reprocess_match_parser` remove derivações obsoletas na mesma transação atômica sem tocar em dados brutos de boxscore.
+  - `xg_predictions` versionadas por `(shot_id, model_version, cutoff, is_oof, fold_id)` — previsões de ajuste final (`is_oof=False`) nunca sobrescrevem previsões históricas OOF (`is_oof=True`).
+  - Consultas resolvidas recebem a `SourcePolicy` única por injeção (sem política embutida no store); exportação Parquet (PyArrow) com schemas explícitos, ordenação determinística, metadados de versão/proveniência/contagem e SHA-256 em `manifest.json`.
 
 ### Limites atuais
-- Ainda não há adapter ESPN/piloto histórico integrado nesta branch, store SQLite integrado nesta branch, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 05–21).
+- Ainda não há adapter ESPN/piloto histórico integrado nesta branch, ingestão/orquestração, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 05 e 07–21).
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
 - Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede; para histórico ausente em `dadosfutebol`, a ingestão usa fallback explícito ESPN.
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
@@ -85,6 +92,23 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - Caminhos e URLs aceitam override explícito por argumento em `load_config(...)` ou por variáveis `CBP_ROOT_DIR`, `CBP_DATA_DIR`, `CBP_CACHE_DIR`, `CBP_DB_PATH`, `CBP_ARTIFACTS_DIR`, `CBP_USER_AGENT`, `CBP_ESPN_BASE_URL`, `CBP_FOOTBALL_DATA_URL`, `CBP_DADOSFUTEBOL_BASE_URL`, `CBP_API_FUTEBOL_BASE_URL`.
 - Segredos nunca aparecem em `repr`, `str`, `model_dump()`, JSON ou logs (há também `config.create_log_filter()` para redação defensiva).
 
+## Store SQLite, idempotência, exportação Parquet e reconstrução do banco
+
+- **Schema e integridade (`cbp.store.schema`, `cbp.store.db`):**
+  - Toda conexão ativa `PRAGMA foreign_keys = ON` e `PRAGMA journal_mode = WAL` (em disco), com `match_transaction(match_id)` atômica por partida (qualquer falha parcial faz rollback completo).
+  - IDs internos devem estar resolvidos antes da gravação; `ExternalRef` e overrides manuais validam a existência da entidade interna alvo antes de persistir (`UnresolvedEntityError`).
+- **Idempotência e proveniência (`cbp.store.repository`):**
+  - `match_stats` usa `UNIQUE (match_id, entity_id, scope, metric_key, source)` — `value` e `fetched_at` ficam fora da chave e são atualizados in-place em reingestões, enquanto fontes e escopos distintos coexistem.
+  - `raw_snapshots` preserva todas as revisões por `(source, endpoint, resource_key, content_hash)` com `revision` monotônica; hashes idênticos apenas atualizam `last_checked_at`.
+  - `match_events` e `shots` usam `UNIQUE (source, match_id, source_event_id)` (com helpers determinísticos incluindo `ordem`), nunca apenas `(match_id, minuto, player_id)`.
+  - `reprocess_match_parser(...)` reprocessa chutes/estatísticas/eventos derivados (`derivation_kind='parser'`) em uma única transação atômica, removendo derivações obsoletas (e previsões xG ligadas a chutes removidos) sem alterar observações brutas de boxscore.
+  - `xg_predictions` usa `UNIQUE (shot_id, model_version, cutoff, is_oof, fold_id)`, garantindo que previsões de ajuste final (`is_oof=False`) jamais sobrescrevam previsões OOF (`is_oof=True`).
+- **Exportação Parquet reproduzível:**
+  - `repo.export_table_to_parquet(table_name, output_path)`, `repo.export_resolved_stats_to_parquet(...)` (com `SourcePolicy` injetada) e `repo.export_all_parquet(output_dir)` usam schemas PyArrow explícitos (`int64`, `double`, `bool`, `timestamp[us, tz=UTC]`, `date32`, `list<string>`), ordenação determinística, metadados de versão/proveniência/contagem no arquivo Parquet e `manifest.json` com SHA-256.
+- **Reconstrução do banco a partir de snapshots brutos (dev/replay):**
+  - Em desenvolvimento, `db.recreate()` remove apenas os arquivos SQLite (`.sqlite`, `-wal`, `-shm`) e reaplica o schema limpo sem apagar os snapshots brutos em disco (`data/cache/`).
+  - Para reconstruir o banco completo: recriar o SQLite com `db.recreate()` (ou apagar o arquivo SQLite) e reexecutar o replay da ingestão/parser sobre os snapshots brutos preservados (etapas 07–08) e os overrides versionados de `ExternalRef`, seguido de `repo.export_all_parquet(...)` para regenerar os Parquets determinísticos.
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -93,6 +117,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/sources/test_base.py -v
 .venv/Scripts/python -m pytest tests/sources/test_http.py tests/sources/test_cache.py -v
 .venv/Scripts/python -m pytest tests/sources/dadosfutebol/ -v
+.venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
