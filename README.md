@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–07)
+## Estado atual (Etapas 00–08)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -44,12 +44,18 @@ Entregue até o momento:
   - `TeamAliasResolver` e `MatchIdentityResolver`: reconciliam times por `ExternalRef`/aliases normalizados e partidas por `ExternalRef` ou chave composta verificada `(competition, season, home, away, data_hora UTC)` com tolerância explícita de horário e janela de adiamento (confrontos invertidos nunca colidem; rodada isolada nunca identifica partida adiada).
   - `ApiFutebolIdentityClient` (`src/cbp/sources/api_futebol/`): restrito a identidade/esquema com `User-Agent` obrigatório; rejeita explicitamente o detalhe fixo do sandbox `test_` (`partida_id=27650` / ID divergente) com `SandboxFixedDetailError`. Sem catálogo AF válido, registra `cross_source_af_status="unavailable_d6_partial"` mantendo a ingestão ESPN + dadosfutebol 100% funcional.
   - `IngestOrchestrator` e CLI (`python -m cbp.ingest`): pipeline `coleta -> DTO -> identidade -> reconciliação de placar (preservando conflitos antes da projeção canônica via SourcePolicy) -> transação atômica por partida -> relatório de cobertura/proveniência`. Suporta `--source`, `--season`, `--competition`, `--dry-run` (sem escrita no SQLite), `--limit`, `--db-path`, `--cache-dir`, `--overrides-path`.
+- **Etapa 08 (`xg` parser e reconciliação):** Parser determinístico de chutes a partir do commentary ESPN com correlação VAR e reconciliação por lado (`src/cbp/xg/patterns.py`, `src/cbp/xg/parser.py`, `src/cbp/xg/__main__.py`):
+  - Extrai chutes convencionais, gols, gols contra (`Own Goal by X, Team.`), pênaltis (excluindo disputas de pênaltis pós-jogo), zonas (preservando `None` quando ausente em `ParsedShot`), `body_kind`, `assisted` e `distance_hint`, mantendo `source_event_id` e `ordem` (múltiplos eventos no mesmo minuto permanecem distintos).
+  - **Correlação VAR:** vincula `GOAL OVERTURNED BY VAR` / `VAR Decision: No Goal` ao evento original anterior por ordem/jogador/time, marcando `var_overturned=True`, `validade=ANNULLED` e `annulled_by_event_id`. Decisões VAR sem vínculo seguro ou ambíguas entram em **quarentena** com motivo explícito.
+  - **Gols contra:** creditados ao time beneficiário (adversário) na reconciliação de placar e excluídos da amostra de chutes ofensivos convencionais.
+  - **Reconciliação por lado e quarentena:** valida gols válidos e contagem de chutes convencionais contra `boxscore.totalShots` (`tolerância <= 2`) para mandante e visitante **independentemente** (detectando erro por lado mesmo com total global correto). Falhas/ambiguidades gravam `parser_runs.status='quarantined'` e bloqueiam derivados xG (`shots=()`), preservando intactos o placar e o boxscore válidos. Integrado ao `IngestOrchestrator` e reprocessável de forma idempotente via `parse_and_persist_match` (`StoreRepository.reprocess_match_parser`).
+  - CLI `python -m cbp.xg --check --sample` (opera estritamente em snapshots pré-2026; bloqueia 2026).
 
 ### Limites atuais
-- Ainda não há parser de chutes (etapa 08), modelo de xG, features, odds/harness, modelos P1/P2/P3 ou TUI executáveis (entregas das etapas 08–21).
+- Ainda não há modelo de xG por chute (etapa 09), features (etapa 10), odds/harness integrado nesta branch (etapa 11 em paralelo), modelos P1/P2/P3 ou TUI executáveis (entregas das etapas 09–21).
 - Cobertura histórica mínima de treino e exclusões (ex.: 2012 bloqueado para xG por ausência de commentary, ver [docs/COBERTURA.md](docs/COBERTURA.md)) são sempre medidas pelo inventário real; nenhuma contagem fixa substitui o inventário. Para temporadas históricas sem cobertura em `dadosfutebol`, a ingestão registra fallback explícito para ESPN.
 - Sem catálogo `api-futebol` válido, o mapeamento cruzado de atletas [D6] é registrado como parcial (`unavailable_d6_partial`), sem bloquear a ingestão ESPN.
-- `EspnClient` expõe `commentary` bruto sem parsear chutes (`Shot` entra somente na etapa 08); xG fica bloqueado em temporadas sem commentary (como 2012, ver [docs/COBERTURA.md](docs/COBERTURA.md)).
+- Partidas quarentenadas pelo parser de chutes (sem commentary, VAR sem vínculo ou divergência de gols/chutes por lado) ficam bloqueadas para o treino/derivação de xG (etapa 09), sem apagar placares válidos.
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
 - Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede; para histórico ausente em `dadosfutebol`, a ingestão usa fallback explícito ESPN.
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
@@ -160,7 +166,9 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/sources/espn/ -v
 .venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/mapping/ tests/ingest/ tests/sources/api_futebol/ -v
+.venv/Scripts/python -m pytest tests/xg/test_parser.py -v
 .venv/Scripts/python -m pytest tests/ -v
+.venv/Scripts/python -m cbp.xg --check --sample
 .venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
 python scripts/gen_tasks.py --check

@@ -44,6 +44,7 @@ from cbp.sources.dtos import (
 )
 from cbp.store.repository import StoreRepository
 from cbp.store.schema import make_deterministic_event_id
+from cbp.xg.parser import CommentaryShotParser, parse_and_persist_match
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +95,8 @@ class IngestReport:
     cross_source_af_status: str = "unavailable_d6_partial"
     fallback_notes: tuple[str, ...] = ()
     provenance_coverage: Mapping[str, int] = ()  # type: ignore[assignment]
+    shots_persisted: int = 0
+    quarantined_matches: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
 
 class IngestOrchestrator:
@@ -110,6 +113,7 @@ class IngestOrchestrator:
         match_resolver: MatchIdentityResolver | None = None,
         overrides: OverrideRegistry | None = None,
         api_futebol_client: ApiFutebolIdentityClient | None = None,
+        shot_parser: CommentaryShotParser | None = None,
     ) -> None:
         self._registry = registry
         self._repo = repository
@@ -123,6 +127,7 @@ class IngestOrchestrator:
             repository, overrides=self._overrides
         )
         self._af_client = api_futebol_client
+        self._shot_parser = shot_parser
 
     def _af_status(self) -> str:
         if self._af_client is not None and self._af_client.has_valid_credentials():
@@ -371,6 +376,8 @@ class IngestOrchestrator:
         events_persisted = 0
         score_conflicts: list[ScoreConflict] = []
         ambiguous_diags: list[AmbiguousIdentityDiagnostic] = []
+        shots_persisted = 0
+        quarantined_matches: list[tuple[str, tuple[str, ...]]] = []
 
         can_detail = include_details and adapter.capabilities.supports(Capability.MATCH_DETAIL)
 
@@ -650,6 +657,20 @@ class IngestOrchestrator:
                         )
                         events_persisted += 1
 
+            # Parser de chutes integrado (quando injetado): falha/quarentena bloqueia xG sem apagar placar
+            if self._shot_parser is not None and detail is not None and detail.commentary:
+                parse_report = parse_and_persist_match(
+                    self._repo,
+                    parser=self._shot_parser,
+                    match_id=match_entity.id,
+                    source=source_id,
+                    commentary=detail.commentary,
+                )
+                if parse_report.is_quarantined:
+                    quarantined_matches.append((match_entity.id, parse_report.quarantine_reasons))
+                else:
+                    shots_persisted += len(parse_report.domain_shots)
+
         # Reaplica overrides versionados se houver
         if len(self._overrides) > 0:
             self._overrides.replay_to_repository(self._repo)
@@ -680,6 +701,8 @@ class IngestOrchestrator:
                 "player_stats_with_provenance": player_stats_persisted,
                 "events_with_provenance": events_persisted,
             },
+            shots_persisted=shots_persisted,
+            quarantined_matches=tuple(quarantined_matches),
         )
 
     def reconcile_cross_source_athletes(

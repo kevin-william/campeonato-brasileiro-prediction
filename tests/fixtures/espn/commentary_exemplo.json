@@ -1,0 +1,5086 @@
+{
+  "event_id": "732792",
+  "season": 2025,
+  "date": "2025-08-23T21:30Z",
+  "home_team": {
+    "external_id": "2022",
+    "name": "Cruzeiro",
+    "score": 2,
+    "total_shots": 15
+  },
+  "away_team": {
+    "external_id": "1936",
+    "name": "Internacional",
+    "score": 1,
+    "total_shots": 4
+  },
+  "commentary": [
+    {
+      "sequence": 0,
+      "time": {
+        "value": 0.0,
+        "displayValue": ""
+      },
+      "text": "Lineups are announced and players are warming up."
+    },
+    {
+      "sequence": 1,
+      "time": {
+        "value": 0.0,
+        "displayValue": ""
+      },
+      "text": "First Half begins.",
+      "play": {
+        "id": "45739359",
+        "type": {
+          "id": "80",
+          "text": "Kickoff",
+          "type": "kickoff"
+        },
+        "text": "First Half begins.",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 0.0,
+          "displayValue": ""
+        },
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:30:58Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 2,
+      "time": {
+        "value": 53.0,
+        "displayValue": "1'"
+      },
+      "text": "Foul by Braian Aguirre (Internacional).",
+      "play": {
+        "id": "45739379",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wanderson (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Brian Aguirre Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 53.0,
+          "displayValue": "1'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:31:52Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.904,
+        "fieldPositionY": 0.496,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 3,
+      "time": {
+        "value": 53.0,
+        "displayValue": "1'"
+      },
+      "text": "Wanderson (Cruzeiro) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45739379",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wanderson (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Brian Aguirre Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 53.0,
+          "displayValue": "1'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:31:52Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.904,
+        "fieldPositionY": 0.496,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 4,
+      "time": {
+        "value": 120.0,
+        "displayValue": "2'"
+      },
+      "text": "Attempt missed. Kaio Jorge (Cruzeiro) right footed shot from more than 35 yards is too high. Assisted by Matheus Pereira.",
+      "play": {
+        "id": "45739391",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Kaio Jorge (Cruzeiro) right footed shot from more than 35 yards is too high. Assisted by Matheus Pereira.",
+        "shortText": "Kaio Jorge Shot Off Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 120.0,
+          "displayValue": "2'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:32:59Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.896,
+        "fieldPositionY": 0.393,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.454
+      }
+    },
+    {
+      "sequence": 5,
+      "time": {
+        "value": 229.0,
+        "displayValue": "4'"
+      },
+      "text": "Attempt blocked. Wanderson (Cruzeiro) right footed shot from the left side of the box is blocked. Assisted by Kaiki."
+    },
+    {
+      "sequence": 6,
+      "time": {
+        "value": 234.0,
+        "displayValue": "4'"
+      },
+      "text": "Attempt blocked. William (Cruzeiro) right footed shot from outside the box is blocked. Assisted by Lucas Silva.",
+      "play": {
+        "id": "45739425",
+        "type": {
+          "id": "135",
+          "text": "Shot Blocked",
+          "type": "shot-blocked"
+        },
+        "text": "Attempt blocked. William (Cruzeiro) right footed shot from outside the box is blocked. Assisted by Lucas Silva.",
+        "shortText": "William Shot Blocked",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 234.0,
+          "displayValue": "4'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Silva"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:34:52Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.58,
+        "fieldPositionY": 0.699,
+        "fieldPosition2X": 0.284,
+        "fieldPosition2Y": 0.574
+      }
+    },
+    {
+      "sequence": 7,
+      "time": {
+        "value": 325.0,
+        "displayValue": "6'"
+      },
+      "text": "Christian (Cruzeiro) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45739426",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Alan Rodríguez (Internacional).",
+        "shortText": "Alan Rodríguez Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 325.0,
+          "displayValue": "6'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:36:24Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.496,
+        "fieldPositionY": 0.785,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 8,
+      "time": {
+        "value": 325.0,
+        "displayValue": "6'"
+      },
+      "text": "Foul by Alan Rodríguez (Internacional).",
+      "play": {
+        "id": "45739426",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Alan Rodríguez (Internacional).",
+        "shortText": "Alan Rodríguez Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 325.0,
+          "displayValue": "6'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:36:24Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.496,
+        "fieldPositionY": 0.785,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 9,
+      "time": {
+        "value": 462.0,
+        "displayValue": "8'"
+      },
+      "text": "Foul by Alan Rodríguez (Internacional).",
+      "play": {
+        "id": "45739441",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Alan Rodríguez Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 462.0,
+          "displayValue": "8'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:38:41Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.692,
+        "fieldPositionY": 0.531,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 10,
+      "time": {
+        "value": 462.0,
+        "displayValue": "8'"
+      },
+      "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45739441",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Alan Rodríguez Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 462.0,
+          "displayValue": "8'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:38:41Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.692,
+        "fieldPositionY": 0.531,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 11,
+      "time": {
+        "value": 660.0,
+        "displayValue": "11'"
+      },
+      "text": "Attempt saved. Lucas Romero (Cruzeiro) right footed shot from the right side of the box is saved in the bottom left corner by Sergio Rochet (Internacional). Assisted by Wanderson.",
+      "play": {
+        "id": "45739480",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. Lucas Romero (Cruzeiro) right footed shot from the right side of the box is saved in the bottom left corner by Sergio Rochet (Internacional). Assisted by Wanderson.",
+        "shortText": "Lucas Romero Shot On Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 660.0,
+          "displayValue": "11'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:41:58Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.25,
+        "fieldPositionY": 0.69,
+        "fieldPosition2X": 0.028,
+        "fieldPosition2Y": 0.531
+      }
+    },
+    {
+      "sequence": 12,
+      "time": {
+        "value": 690.0,
+        "displayValue": "12'"
+      },
+      "text": "Foul by William (Cruzeiro).",
+      "play": {
+        "id": "45739499",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+        "shortText": "William Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 690.0,
+          "displayValue": "12'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:42:29Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.772,
+        "fieldPositionY": 0.91,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 13,
+      "time": {
+        "value": 690.0,
+        "displayValue": "12'"
+      },
+      "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739499",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+        "shortText": "William Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 690.0,
+          "displayValue": "12'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:42:29Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.772,
+        "fieldPositionY": 0.91,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 14,
+      "time": {
+        "value": 776.0,
+        "displayValue": "13'"
+      },
+      "text": "Offside, Internacional. Alan Patrick is caught offside.",
+      "play": {
+        "id": "45739514",
+        "type": {
+          "id": "68",
+          "text": "Offside",
+          "type": "offside"
+        },
+        "text": "Offside, Internacional. Alan Patrick is caught offside.",
+        "shortText": "Alan Rodríguez Offside",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 776.0,
+          "displayValue": "13'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:43:55Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.502,
+        "fieldPositionY": 0.861,
+        "fieldPosition2X": 0.276,
+        "fieldPosition2Y": 0.805
+      }
+    },
+    {
+      "sequence": 15,
+      "time": {
+        "value": 848.0,
+        "displayValue": "15'"
+      },
+      "text": "Corner, Cruzeiro. Conceded by Braian Aguirre.",
+      "play": {
+        "id": "45739526",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Cruzeiro. Conceded by Braian Aguirre.",
+        "shortText": "Brian Aguirre Corner Kick",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 849.0,
+          "displayValue": "15'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:45:06Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.35,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 16,
+      "time": {
+        "value": 1076.0,
+        "displayValue": "18'"
+      },
+      "text": "Offside, Internacional. Bruno Tabata is caught offside.",
+      "play": {
+        "id": "45739560",
+        "type": {
+          "id": "68",
+          "text": "Offside",
+          "type": "offside"
+        },
+        "text": "Offside, Internacional. Bruno Tabata is caught offside.",
+        "shortText": "Brian Aguirre Offside",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1076.0,
+          "displayValue": "18'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:48:55Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.938,
+        "fieldPositionY": 0.039,
+        "fieldPosition2X": 0.592,
+        "fieldPosition2Y": 0.867
+      }
+    },
+    {
+      "sequence": 17,
+      "time": {
+        "value": 1115.0,
+        "displayValue": "19'"
+      },
+      "text": "Goal! Cruzeiro 1, Internacional 0. Matheus Pereira (Cruzeiro) left footed shot from the left side of the box to the top right corner. Assisted by Wanderson.",
+      "play": {
+        "id": "45739575",
+        "type": {
+          "id": "70",
+          "text": "Goal",
+          "type": "goal"
+        },
+        "text": "Goal! Cruzeiro 1, Internacional 0. Matheus Pereira (Cruzeiro) left footed shot from the left side of the box to the top right corner. Assisted by Wanderson.",
+        "shortText": "Matheus Pereira Goal",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1115.0,
+          "displayValue": "19'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:49:34Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.306,
+        "fieldPositionY": 0.277,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.527
+      }
+    },
+    {
+      "sequence": 18,
+      "time": {
+        "value": 1219.0,
+        "displayValue": "21'"
+      },
+      "text": "Foul by Alexandro Bernabéi (Internacional).",
+      "play": {
+        "id": "45739583",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Alexander Bernabei Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1219.0,
+          "displayValue": "21'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:51:17Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.676,
+        "fieldPositionY": 0.053,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 19,
+      "time": {
+        "value": 1219.0,
+        "displayValue": "21'"
+      },
+      "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739583",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Alexander Bernabei Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1219.0,
+          "displayValue": "21'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:51:17Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.676,
+        "fieldPositionY": 0.053,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 20,
+      "time": {
+        "value": 1365.0,
+        "displayValue": "23'"
+      },
+      "text": "Bruno Tabata (Internacional) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45739600",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Kaiki (Cruzeiro).",
+        "shortText": "Kaiki Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1365.0,
+          "displayValue": "23'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaiki"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:53:44Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.794,
+        "fieldPositionY": 0.764,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 21,
+      "time": {
+        "value": 1365.0,
+        "displayValue": "23'"
+      },
+      "text": "Foul by Kaiki (Cruzeiro).",
+      "play": {
+        "id": "45739600",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Kaiki (Cruzeiro).",
+        "shortText": "Kaiki Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1365.0,
+          "displayValue": "23'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaiki"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:53:44Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.794,
+        "fieldPositionY": 0.764,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 22,
+      "time": {
+        "value": 1399.0,
+        "displayValue": "24'"
+      },
+      "text": "Goal! Cruzeiro 1, Internacional 1. Bruno Tabata (Internacional) left footed shot from the centre of the box to the bottom right corner. Assisted by Alexandro Bernabéi.",
+      "play": {
+        "id": "45739604",
+        "type": {
+          "id": "70",
+          "text": "Goal",
+          "type": "goal"
+        },
+        "text": "Goal! Cruzeiro 1, Internacional 1. Bruno Tabata (Internacional) left footed shot from the centre of the box to the bottom right corner. Assisted by Alexandro Bernabéi.",
+        "shortText": "Bruno Tabata Goal",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1399.0,
+          "displayValue": "24'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:54:18Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.328,
+        "fieldPositionY": 0.526,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.537
+      }
+    },
+    {
+      "sequence": 23,
+      "time": {
+        "value": 1538.0,
+        "displayValue": "26'"
+      },
+      "text": "Foul by William (Cruzeiro).",
+      "play": {
+        "id": "45739625",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+        "shortText": "William Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1538.0,
+          "displayValue": "26'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:56:37Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.066,
+        "fieldPositionY": 0.949,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 24,
+      "time": {
+        "value": 1538.0,
+        "displayValue": "26'"
+      },
+      "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739625",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick in the defensive half.",
+        "shortText": "William Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1538.0,
+          "displayValue": "26'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:56:37Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.066,
+        "fieldPositionY": 0.949,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 25,
+      "time": {
+        "value": 1601.0,
+        "displayValue": "27'"
+      },
+      "text": "Corner, Internacional. Conceded by Fabrício Bruno.",
+      "play": {
+        "id": "45739642",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Internacional. Conceded by Fabrício Bruno.",
+        "shortText": "Fabrício Bruno Corner Kick",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1603.0,
+          "displayValue": "27'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Fabrício Bruno"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:57:39Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.114,
+        "fieldPositionY": 0.186,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 26,
+      "time": {
+        "value": 1637.0,
+        "displayValue": "28'"
+      },
+      "text": "Attempt missed. Juninho (Internacional) header from the centre of the box misses to the right. Assisted by Alan Patrick with a cross following a corner.",
+      "play": {
+        "id": "45739643",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Juninho (Internacional) header from the centre of the box misses to the right. Assisted by Alan Patrick with a cross following a corner.",
+        "shortText": "Juninho Shot Off Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1637.0,
+          "displayValue": "28'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:58:16Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.16,
+        "fieldPositionY": 0.526,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.617
+      }
+    },
+    {
+      "sequence": 27,
+      "time": {
+        "value": 1678.0,
+        "displayValue": "28'"
+      },
+      "text": "Bruno Tabata (Internacional) is shown the yellow card.",
+      "play": {
+        "id": "45739668",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Bruno Tabata (Internacional) is shown the yellow card.",
+        "shortText": "Bruno Tabata Yellow Card",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1678.0,
+          "displayValue": "28'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T21:58:57Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 28,
+      "time": {
+        "value": 1751.0,
+        "displayValue": "30'"
+      },
+      "text": "Foul by Juninho (Internacional).",
+      "play": {
+        "id": "45739670",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick on the left wing.",
+        "shortText": "Juninho Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1751.0,
+          "displayValue": "30'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:00:10Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.422,
+        "fieldPositionY": 0.068,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 29,
+      "time": {
+        "value": 1751.0,
+        "displayValue": "30'"
+      },
+      "text": "Kaio Jorge (Cruzeiro) wins a free kick on the left wing.",
+      "play": {
+        "id": "45739670",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick on the left wing.",
+        "shortText": "Juninho Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1751.0,
+          "displayValue": "30'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:00:10Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.422,
+        "fieldPositionY": 0.068,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 30,
+      "time": {
+        "value": 1752.0,
+        "displayValue": "30'"
+      },
+      "text": "Juninho (Internacional) is shown the yellow card for a bad foul.",
+      "play": {
+        "id": "45739671",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Juninho (Internacional) is shown the yellow card for a bad foul.",
+        "shortText": "Juninho Yellow Card",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1752.0,
+          "displayValue": "30'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:00:10Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 31,
+      "time": {
+        "value": 1836.0,
+        "displayValue": "31'"
+      },
+      "text": "Attempt missed. Lucas Villalba (Cruzeiro) header from the centre of the box misses to the right following a set piece situation.",
+      "play": {
+        "id": "45739679",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Lucas Villalba (Cruzeiro) header from the centre of the box misses to the right following a set piece situation.",
+        "shortText": "Lucas Villalba Shot Off Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 1836.0,
+          "displayValue": "31'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Villalba"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:01:35Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.176,
+        "fieldPositionY": 0.597,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.602
+      }
+    },
+    {
+      "sequence": 32,
+      "time": {
+        "value": 1874.0,
+        "displayValue": "32'"
+      },
+      "text": "Delay in match because of an injury Vitão (Internacional)."
+    },
+    {
+      "sequence": 33,
+      "time": {
+        "value": 1927.0,
+        "displayValue": "33'"
+      },
+      "text": "Delay over. They are ready to continue."
+    },
+    {
+      "sequence": 34,
+      "time": {
+        "value": 2066.0,
+        "displayValue": "35'"
+      },
+      "text": "Foul by Alexandro Bernabéi (Internacional).",
+      "play": {
+        "id": "45739713",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick on the right wing.",
+        "shortText": "Alexander Bernabei Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2066.0,
+          "displayValue": "35'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:05:25Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.584,
+        "fieldPositionY": 0.96,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 35,
+      "time": {
+        "value": 2066.0,
+        "displayValue": "35'"
+      },
+      "text": "Matheus Pereira (Cruzeiro) wins a free kick on the right wing.",
+      "play": {
+        "id": "45739713",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick on the right wing.",
+        "shortText": "Alexander Bernabei Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2066.0,
+          "displayValue": "35'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:05:25Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.584,
+        "fieldPositionY": 0.96,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 36,
+      "time": {
+        "value": 2069.0,
+        "displayValue": "35'"
+      },
+      "text": "Alexandro Bernabéi (Internacional) is shown the yellow card for a bad foul.",
+      "play": {
+        "id": "45739714",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Alexandro Bernabéi (Internacional) is shown the yellow card for a bad foul.",
+        "shortText": "Alexander Bernabei Yellow Card",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2069.0,
+          "displayValue": "35'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alexander Bernabei"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:05:28Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 37,
+      "time": {
+        "value": 2139.0,
+        "displayValue": "36'"
+      },
+      "text": "Foul by Wesley (Internacional).",
+      "play": {
+        "id": "45739717",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2139.0,
+          "displayValue": "36'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:06:38Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.724,
+        "fieldPositionY": 0.101,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 38,
+      "time": {
+        "value": 2139.0,
+        "displayValue": "36'"
+      },
+      "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739717",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Romero (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2139.0,
+          "displayValue": "36'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:06:38Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.724,
+        "fieldPositionY": 0.101,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 39,
+      "time": {
+        "value": 2298.0,
+        "displayValue": "39'"
+      },
+      "text": "Attempt missed. Kaio Jorge (Cruzeiro) header from the centre of the box misses to the right. Assisted by Wanderson following a fast break.",
+      "play": {
+        "id": "45739734",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Kaio Jorge (Cruzeiro) header from the centre of the box misses to the right. Assisted by Wanderson following a fast break.",
+        "shortText": "Kaio Jorge Shot Off Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2298.0,
+          "displayValue": "39'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:09:17Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.266,
+        "fieldPositionY": 0.548,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.615
+      }
+    },
+    {
+      "sequence": 40,
+      "time": {
+        "value": 2410.0,
+        "displayValue": "41'"
+      },
+      "text": "Attempt saved. Wanderson (Cruzeiro) right footed shot from outside the box is saved in the top right corner by Sergio Rochet (Internacional). Assisted by Christian.",
+      "play": {
+        "id": "45739768",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. Wanderson (Cruzeiro) right footed shot from outside the box is saved in the top right corner by Sergio Rochet (Internacional). Assisted by Christian.",
+        "shortText": "Wanderson Shot On Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2410.0,
+          "displayValue": "41'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:11:09Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.43,
+        "fieldPositionY": 0.427,
+        "fieldPosition2X": 0.044,
+        "fieldPosition2Y": 0.495
+      }
+    },
+    {
+      "sequence": 41,
+      "time": {
+        "value": 2411.0,
+        "displayValue": "41'"
+      },
+      "text": "Corner, Cruzeiro. Conceded by Sergio Rochet.",
+      "play": {
+        "id": "45739754",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Cruzeiro. Conceded by Sergio Rochet.",
+        "shortText": "Wanderson Corner Kick",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2411.0,
+          "displayValue": "41'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:11:10Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.024,
+        "fieldPositionY": 0.572,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 42,
+      "time": {
+        "value": 2542.0,
+        "displayValue": "43'"
+      },
+      "text": "Foul by Richard (Internacional).",
+      "play": {
+        "id": "45739776",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick on the right wing.",
+        "shortText": "Richard Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2542.0,
+          "displayValue": "43'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Richard"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:13:21Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.32,
+        "fieldPositionY": 0.82,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 43,
+      "time": {
+        "value": 2542.0,
+        "displayValue": "43'"
+      },
+      "text": "Kaio Jorge (Cruzeiro) wins a free kick on the right wing.",
+      "play": {
+        "id": "45739776",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick on the right wing.",
+        "shortText": "Richard Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2542.0,
+          "displayValue": "43'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Richard"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:13:21Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.32,
+        "fieldPositionY": 0.82,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 44,
+      "time": {
+        "value": 2610.0,
+        "displayValue": "44'"
+      },
+      "text": "Attempt blocked. Lucas Romero (Cruzeiro) right footed shot from outside the box is blocked. Assisted by Matheus Pereira.",
+      "play": {
+        "id": "45739795",
+        "type": {
+          "id": "135",
+          "text": "Shot Blocked",
+          "type": "shot-blocked"
+        },
+        "text": "Attempt blocked. Lucas Romero (Cruzeiro) right footed shot from outside the box is blocked. Assisted by Matheus Pereira.",
+        "shortText": "Lucas Romero Shot Blocked",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2610.0,
+          "displayValue": "44'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:14:29Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.468,
+        "fieldPositionY": 0.628,
+        "fieldPosition2X": 0.224,
+        "fieldPosition2Y": 0.549
+      }
+    },
+    {
+      "sequence": 45,
+      "time": {
+        "value": 2612.0,
+        "displayValue": "44'"
+      },
+      "text": "Corner, Cruzeiro. Conceded by Wesley.",
+      "play": {
+        "id": "45739797",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Cruzeiro. Conceded by Wesley.",
+        "shortText": "Wesley  Corner Kick",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2614.0,
+          "displayValue": "44'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:14:30Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.1,
+        "fieldPositionY": 0.653,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 46,
+      "time": {
+        "value": 2644.0,
+        "displayValue": "45'"
+      },
+      "text": "Attempt missed. Lucas Silva (Cruzeiro) right footed shot from outside the box is close, but misses to the right following a corner.",
+      "play": {
+        "id": "45739798",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Lucas Silva (Cruzeiro) right footed shot from outside the box is close, but misses to the right following a corner.",
+        "shortText": "Lucas Silva Shot Off Target",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2644.0,
+          "displayValue": "45'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Silva"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:15:03Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.44,
+        "fieldPositionY": 0.615,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.575
+      }
+    },
+    {
+      "sequence": 47,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'"
+      },
+      "text": "Fourth official has announced 3 minutes of added time."
+    },
+    {
+      "sequence": 48,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'+2'"
+      },
+      "text": "Alan Patrick (Internacional) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739946",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Lucas Silva (Cruzeiro).",
+        "shortText": "Lucas Silva Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2700.0,
+          "displayValue": "45'+2'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Silva"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:17:20Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.644,
+        "fieldPositionY": 0.72,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 49,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'+2'"
+      },
+      "text": "Foul by Lucas Silva (Cruzeiro).",
+      "play": {
+        "id": "45739946",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Lucas Silva (Cruzeiro).",
+        "shortText": "Lucas Silva Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2700.0,
+          "displayValue": "45'+2'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Silva"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:17:20Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.644,
+        "fieldPositionY": 0.72,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 50,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'+2'"
+      },
+      "text": "Foul by Bruno Tabata (Internacional).",
+      "play": {
+        "id": "45739948",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Villalba (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Bruno Tabata Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2700.0,
+          "displayValue": "45'+2'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Villalba"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:17:54Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.486,
+        "fieldPositionY": 0.308,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 51,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'+2'"
+      },
+      "text": "Lucas Villalba (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45739948",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Lucas Villalba (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Bruno Tabata Foul",
+        "period": {
+          "number": 1
+        },
+        "clock": {
+          "value": 2700.0,
+          "displayValue": "45'+2'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Villalba"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:17:54Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.486,
+        "fieldPositionY": 0.308,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 52,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'+3'"
+      },
+      "text": "First Half ends, Cruzeiro 1, Internacional 1."
+    },
+    {
+      "sequence": 53,
+      "time": {
+        "value": 2700.0,
+        "displayValue": "45'"
+      },
+      "text": "Second Half begins Cruzeiro 1, Internacional 1."
+    },
+    {
+      "sequence": 54,
+      "time": {
+        "value": 2722.0,
+        "displayValue": "46'"
+      },
+      "text": "Handball by Alan Patrick (Internacional).",
+      "play": {
+        "id": "45740092",
+        "type": {
+          "id": "122",
+          "text": "Handball",
+          "type": "handball"
+        },
+        "text": "Handball by Alan Patrick (Internacional).",
+        "shortText": "Alan Patrick Handball",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 2722.0,
+          "displayValue": "46'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:36:29Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.594,
+        "fieldPositionY": 0.054,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 55,
+      "time": {
+        "value": 2821.0,
+        "displayValue": "48'"
+      },
+      "text": "Fabrício Bruno (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45740095",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Wesley (Internacional).",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 2821.0,
+          "displayValue": "48'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Fabrício Bruno"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:38:08Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.844,
+        "fieldPositionY": 0.103,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 56,
+      "time": {
+        "value": 2821.0,
+        "displayValue": "48'"
+      },
+      "text": "Foul by Wesley (Internacional).",
+      "play": {
+        "id": "45740095",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Wesley (Internacional).",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 2821.0,
+          "displayValue": "48'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Fabrício Bruno"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:38:08Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.844,
+        "fieldPositionY": 0.103,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 57,
+      "time": {
+        "value": 2915.0,
+        "displayValue": "49'"
+      },
+      "text": "Corner, Cruzeiro. Conceded by Braian Aguirre.",
+      "play": {
+        "id": "45740101",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Cruzeiro. Conceded by Braian Aguirre.",
+        "shortText": "Brian Aguirre Corner Kick",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 2917.0,
+          "displayValue": "49'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:39:41Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.052,
+        "fieldPositionY": 0.228,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 58,
+      "time": {
+        "value": 3029.0,
+        "displayValue": "51'"
+      },
+      "text": "Corner, Cruzeiro. Conceded by Juninho.",
+      "play": {
+        "id": "45740116",
+        "type": {
+          "id": "95",
+          "text": "Corner Awarded",
+          "type": "corner-awarded"
+        },
+        "text": "Corner, Cruzeiro. Conceded by Juninho.",
+        "shortText": "Juninho  Corner Kick",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3031.0,
+          "displayValue": "51'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:41:35Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.016,
+        "fieldPositionY": 0.21,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 59,
+      "time": {
+        "value": 3088.0,
+        "displayValue": "52'"
+      },
+      "text": "Offside, Internacional. Wesley is caught offside.",
+      "play": {
+        "id": "45740117",
+        "type": {
+          "id": "68",
+          "text": "Offside",
+          "type": "offside"
+        },
+        "text": "Offside, Internacional. Wesley is caught offside.",
+        "shortText": "Brian Aguirre Offside",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3088.0,
+          "displayValue": "52'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Brian Aguirre"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:42:34Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.67,
+        "fieldPositionY": 0.993,
+        "fieldPosition2X": 0.546,
+        "fieldPosition2Y": 0.867
+      }
+    },
+    {
+      "sequence": 60,
+      "time": {
+        "value": 3217.0,
+        "displayValue": "54'"
+      },
+      "text": "Foul by Lucas Romero (Cruzeiro).",
+      "play": {
+        "id": "45740136",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick on the left wing.",
+        "shortText": "Lucas Romero Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3217.0,
+          "displayValue": "54'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:44:43Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.924,
+        "fieldPositionY": 0.144,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 61,
+      "time": {
+        "value": 3217.0,
+        "displayValue": "54'"
+      },
+      "text": "Wesley (Internacional) wins a free kick on the left wing.",
+      "play": {
+        "id": "45740136",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Wesley (Internacional) wins a free kick on the left wing.",
+        "shortText": "Lucas Romero Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3217.0,
+          "displayValue": "54'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:44:43Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.924,
+        "fieldPositionY": 0.144,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 62,
+      "time": {
+        "value": 3220.0,
+        "displayValue": "54'"
+      },
+      "text": "Lucas Romero (Cruzeiro) is shown the yellow card for a bad foul.",
+      "play": {
+        "id": "45740137",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Lucas Romero (Cruzeiro) is shown the yellow card for a bad foul.",
+        "shortText": "Lucas Romero Yellow Card",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3220.0,
+          "displayValue": "54'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Lucas Romero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:44:46Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 63,
+      "time": {
+        "value": 3291.0,
+        "displayValue": "55'"
+      },
+      "text": "Foul by Vitão (Internacional).",
+      "play": {
+        "id": "45740139",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Vitão Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3291.0,
+          "displayValue": "55'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Vitão"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:45:57Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.814,
+        "fieldPositionY": 0.585,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 64,
+      "time": {
+        "value": 3291.0,
+        "displayValue": "55'"
+      },
+      "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740139",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Vitão Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3291.0,
+          "displayValue": "55'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Vitão"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:45:57Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.814,
+        "fieldPositionY": 0.585,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 65,
+      "time": {
+        "value": 3337.0,
+        "displayValue": "56'"
+      },
+      "text": "Attempt missed. Christian (Cruzeiro) header from the centre of the box is close, but misses to the right. Assisted by Wanderson with a cross.",
+      "play": {
+        "id": "45740143",
+        "type": {
+          "id": "117",
+          "text": "Shot Off Target",
+          "type": "shot-off-target"
+        },
+        "text": "Attempt missed. Christian (Cruzeiro) header from the centre of the box is close, but misses to the right. Assisted by Wanderson with a cross.",
+        "shortText": "Christian Shot Off Target",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3337.0,
+          "displayValue": "56'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:46:43Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.126,
+        "fieldPositionY": 0.575,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.585
+      }
+    },
+    {
+      "sequence": 66,
+      "time": {
+        "value": 3472.0,
+        "displayValue": "58'"
+      },
+      "text": "Goal! Cruzeiro 2, Internacional 1. Kaio Jorge (Cruzeiro) right footed shot from the centre of the box to the centre of the goal. Assisted by William with a through ball.",
+      "play": {
+        "id": "45740160",
+        "type": {
+          "id": "70",
+          "text": "Goal",
+          "type": "goal"
+        },
+        "text": "Goal! Cruzeiro 2, Internacional 1. Kaio Jorge (Cruzeiro) right footed shot from the centre of the box to the centre of the goal. Assisted by William with a through ball.",
+        "shortText": "Kaio Jorge Goal",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3472.0,
+          "displayValue": "58'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:48:59Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.234,
+        "fieldPositionY": 0.624,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.512
+      }
+    },
+    {
+      "sequence": 67,
+      "time": {
+        "value": 3627.0,
+        "displayValue": "61'"
+      },
+      "text": "Foul by Wesley (Internacional).",
+      "play": {
+        "id": "45740172",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3627.0,
+          "displayValue": "61'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:51:33Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.832,
+        "fieldPositionY": 0.045,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 68,
+      "time": {
+        "value": 3627.0,
+        "displayValue": "61'"
+      },
+      "text": "Kaio Jorge (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45740172",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaio Jorge (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Wesley Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3627.0,
+          "displayValue": "61'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:51:33Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.832,
+        "fieldPositionY": 0.045,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 69,
+      "time": {
+        "value": 3774.0,
+        "displayValue": "63'"
+      },
+      "text": "Attempt saved. William (Cruzeiro) left footed shot from outside the box is saved in the top left corner by Sergio Rochet (Internacional).",
+      "play": {
+        "id": "45740194",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. William (Cruzeiro) left footed shot from outside the box is saved in the top left corner by Sergio Rochet (Internacional).",
+        "shortText": "William Shot On Target",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3774.0,
+          "displayValue": "63'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "William"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:01Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.502,
+        "fieldPositionY": 0.542,
+        "fieldPosition2X": 0.036,
+        "fieldPosition2Y": 0.504
+      }
+    },
+    {
+      "sequence": 70,
+      "time": {
+        "value": 3787.0,
+        "displayValue": "64'"
+      },
+      "text": "Alan Rodríguez (Internacional) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45740196",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Kaio Jorge (Cruzeiro).",
+        "shortText": "Kaio Jorge Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3787.0,
+          "displayValue": "64'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:13Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.844,
+        "fieldPositionY": 0.287,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 71,
+      "time": {
+        "value": 3787.0,
+        "displayValue": "64'"
+      },
+      "text": "Foul by Kaio Jorge (Cruzeiro).",
+      "play": {
+        "id": "45740196",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Kaio Jorge (Cruzeiro).",
+        "shortText": "Kaio Jorge Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3787.0,
+          "displayValue": "64'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:13Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.844,
+        "fieldPositionY": 0.287,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 72,
+      "time": {
+        "value": 3807.0,
+        "displayValue": "64'"
+      },
+      "text": "Substitution, Internacional. Luis Otávio replaces Richard.",
+      "play": {
+        "id": "45740197",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Internacional. Luis Otávio replaces Richard.",
+        "shortText": "Luis Otávio Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3807.0,
+          "displayValue": "64'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Richard"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:33Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 73,
+      "time": {
+        "value": 3810.0,
+        "displayValue": "64'"
+      },
+      "text": "Substitution, Internacional. Rafael Borré replaces Ricardo Mathias.",
+      "play": {
+        "id": "45740199",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Internacional. Rafael Borré replaces Ricardo Mathias.",
+        "shortText": "Rafael Borré Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3810.0,
+          "displayValue": "64'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Rafael Borré"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Ricardo Mathias"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:36Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 74,
+      "time": {
+        "value": 3825.0,
+        "displayValue": "64'"
+      },
+      "text": "Substitution, Internacional. Johan Carbonero replaces Wesley.",
+      "play": {
+        "id": "45740200",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Internacional. Johan Carbonero replaces Wesley.",
+        "shortText": "Johan Carbonero Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3825.0,
+          "displayValue": "64'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wesley"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:54:51Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 75,
+      "time": {
+        "value": 3977.0,
+        "displayValue": "67'"
+      },
+      "text": "Substitution, Cruzeiro. Matheus Henrique replaces Wanderson.",
+      "play": {
+        "id": "45740209",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Cruzeiro. Matheus Henrique replaces Wanderson.",
+        "shortText": "Matheus Henrique Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3977.0,
+          "displayValue": "67'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Henrique"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Wanderson"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:57:24Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 76,
+      "time": {
+        "value": 3998.0,
+        "displayValue": "67'"
+      },
+      "text": "Foul by Matheus Pereira (Cruzeiro).",
+      "play": {
+        "id": "45740210",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Matheus Pereira Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3998.0,
+          "displayValue": "67'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:57:45Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.86,
+        "fieldPositionY": 0.254,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 77,
+      "time": {
+        "value": 3998.0,
+        "displayValue": "67'"
+      },
+      "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740210",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Matheus Pereira Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 3998.0,
+          "displayValue": "67'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:57:45Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.86,
+        "fieldPositionY": 0.254,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 78,
+      "time": {
+        "value": 4075.0,
+        "displayValue": "68'"
+      },
+      "text": "Christian (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45740212",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Johan Carbonero (Internacional).",
+        "shortText": "Johan Carbonero Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4075.0,
+          "displayValue": "68'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:59:02Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.696,
+        "fieldPositionY": 0.453,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 79,
+      "time": {
+        "value": 4075.0,
+        "displayValue": "68'"
+      },
+      "text": "Foul by Johan Carbonero (Internacional).",
+      "play": {
+        "id": "45740212",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Johan Carbonero (Internacional).",
+        "shortText": "Johan Carbonero Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4075.0,
+          "displayValue": "68'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T22:59:02Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.696,
+        "fieldPositionY": 0.453,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 80,
+      "time": {
+        "value": 4220.0,
+        "displayValue": "71'"
+      },
+      "text": "Foul by Matheus Pereira (Cruzeiro).",
+      "play": {
+        "id": "45740241",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Juninho (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Matheus Pereira Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4220.0,
+          "displayValue": "71'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:01:26Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.952,
+        "fieldPositionY": 0.48,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 81,
+      "time": {
+        "value": 4220.0,
+        "displayValue": "71'"
+      },
+      "text": "Juninho (Internacional) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740241",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Juninho (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Matheus Pereira Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4220.0,
+          "displayValue": "71'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Juninho"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:01:26Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.952,
+        "fieldPositionY": 0.48,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 82,
+      "time": {
+        "value": 4273.0,
+        "displayValue": "72'"
+      },
+      "text": "Foul by Christian (Cruzeiro).",
+      "play": {
+        "id": "45740243",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Johan Carbonero (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Christian Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4273.0,
+          "displayValue": "72'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:02:20Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.532,
+        "fieldPositionY": 0.224,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 83,
+      "time": {
+        "value": 4273.0,
+        "displayValue": "72'"
+      },
+      "text": "Johan Carbonero (Internacional) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740243",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Johan Carbonero (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Christian Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4273.0,
+          "displayValue": "72'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:02:20Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.532,
+        "fieldPositionY": 0.224,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 84,
+      "time": {
+        "value": 4389.0,
+        "displayValue": "74'"
+      },
+      "text": "Attempt saved. Alan Patrick (Internacional) right footed shot from outside the box is saved in the centre of the goal by Cássio (Cruzeiro).",
+      "play": {
+        "id": "45740258",
+        "type": {
+          "id": "142",
+          "text": "Free Kick",
+          "type": "free-kick"
+        },
+        "text": "Attempt saved. Alan Patrick (Internacional) right footed shot from outside the box is saved in the centre of the goal by Cássio (Cruzeiro).",
+        "shortText": "Alan Patrick Free Kick",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4389.0,
+          "displayValue": "74'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:04:16Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.492,
+        "fieldPositionY": 0.237,
+        "fieldPosition2X": 0.032,
+        "fieldPosition2Y": 0.482
+      }
+    },
+    {
+      "sequence": 85,
+      "time": {
+        "value": 4440.0,
+        "displayValue": "74'"
+      },
+      "text": "Delay in match because of an injury Fabrício Bruno (Cruzeiro)."
+    },
+    {
+      "sequence": 86,
+      "time": {
+        "value": 4466.0,
+        "displayValue": "75'"
+      },
+      "text": "Delay over. They are ready to continue."
+    },
+    {
+      "sequence": 87,
+      "time": {
+        "value": 4507.0,
+        "displayValue": "76'"
+      },
+      "text": "Foul by Luis Otávio (Internacional).",
+      "play": {
+        "id": "45740278",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Luis Otávio Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4507.0,
+          "displayValue": "76'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:06:13Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.808,
+        "fieldPositionY": 0.455,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 88,
+      "time": {
+        "value": 4507.0,
+        "displayValue": "76'"
+      },
+      "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740278",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Matheus Pereira (Cruzeiro) wins a free kick in the attacking half.",
+        "shortText": "Luis Otávio Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4507.0,
+          "displayValue": "76'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:06:13Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.808,
+        "fieldPositionY": 0.455,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 89,
+      "time": {
+        "value": 4567.0,
+        "displayValue": "77'"
+      },
+      "text": "Substitution, Cruzeiro. Gabriel Barbosa replaces Matheus Pereira.",
+      "play": {
+        "id": "45740279",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Cruzeiro. Gabriel Barbosa replaces Matheus Pereira.",
+        "shortText": "Gabriel Barbosa Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4567.0,
+          "displayValue": "77'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gabriel Barbosa"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Matheus Pereira"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:07:13Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 90,
+      "time": {
+        "value": 4579.0,
+        "displayValue": "77'"
+      },
+      "text": "Substitution, Cruzeiro. Eduardo replaces Lucas Silva.",
+      "play": {
+        "id": "45740302",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Cruzeiro. Eduardo replaces Lucas Silva.",
+        "shortText": "Carlos Eduardo Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4579.0,
+          "displayValue": "77'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Carlos Eduardo"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Lucas Silva"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:07:25Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 91,
+      "time": {
+        "value": 4595.0,
+        "displayValue": "77'"
+      },
+      "text": "Substitution, Internacional. Gustavo Prado replaces Bruno Tabata.",
+      "play": {
+        "id": "45740303",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Internacional. Gustavo Prado replaces Bruno Tabata.",
+        "shortText": "Gustavo Prado Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4595.0,
+          "displayValue": "77'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gustavo Prado"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Bruno Tabata"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:07:41Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 92,
+      "time": {
+        "value": 4678.0,
+        "displayValue": "78'"
+      },
+      "text": "Attempt saved. Matheus Henrique (Cruzeiro) right footed shot from outside the box is saved in the centre of the goal by Sergio Rochet (Internacional). Assisted by Eduardo.",
+      "play": {
+        "id": "45740309",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. Matheus Henrique (Cruzeiro) right footed shot from outside the box is saved in the centre of the goal by Sergio Rochet (Internacional). Assisted by Eduardo.",
+        "shortText": "Matheus Henrique Shot On Target",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4678.0,
+          "displayValue": "78'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Matheus Henrique"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Carlos Eduardo"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:09:04Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.502,
+        "fieldPositionY": 0.432,
+        "fieldPosition2X": 0.044,
+        "fieldPosition2Y": 0.489
+      }
+    },
+    {
+      "sequence": 93,
+      "time": {
+        "value": 4897.0,
+        "displayValue": "82'"
+      },
+      "text": "Attempt saved. Gabriel Barbosa (Cruzeiro) left footed shot from the centre of the box is saved in the centre of the goal by Sergio Rochet (Internacional). Assisted by Eduardo.",
+      "play": {
+        "id": "45740343",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. Gabriel Barbosa (Cruzeiro) left footed shot from the centre of the box is saved in the centre of the goal by Sergio Rochet (Internacional). Assisted by Eduardo.",
+        "shortText": "Gabriel Barbosa Shot On Target",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4897.0,
+          "displayValue": "82'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gabriel Barbosa"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Carlos Eduardo"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:12:44Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.294,
+        "fieldPositionY": 0.548,
+        "fieldPosition2X": 0.032,
+        "fieldPosition2Y": 0.514
+      }
+    },
+    {
+      "sequence": 94,
+      "time": {
+        "value": 4915.0,
+        "displayValue": "82'"
+      },
+      "text": "Attempt saved. Johan Carbonero (Internacional) left footed shot from the left side of the box is saved in the bottom right corner by Cássio (Cruzeiro). Assisted by Alan Patrick.",
+      "play": {
+        "id": "45740358",
+        "type": {
+          "id": "106",
+          "text": "Shot On Target",
+          "type": "shot-on-target"
+        },
+        "text": "Attempt saved. Johan Carbonero (Internacional) left footed shot from the left side of the box is saved in the bottom right corner by Cássio (Cruzeiro). Assisted by Alan Patrick.",
+        "shortText": "Johan Carbonero Shot On Target",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4915.0,
+          "displayValue": "82'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Johan Carbonero"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Patrick"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:13:01Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.202,
+        "fieldPositionY": 0.284,
+        "fieldPosition2X": 0.044,
+        "fieldPosition2Y": 0.437
+      }
+    },
+    {
+      "sequence": 95,
+      "time": {
+        "value": 4949.0,
+        "displayValue": "83'"
+      },
+      "text": "Foul by Kaio Jorge (Cruzeiro).",
+      "play": {
+        "id": "45740359",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Kaio Jorge Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4949.0,
+          "displayValue": "83'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:13:36Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.74,
+        "fieldPositionY": 0.579,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 96,
+      "time": {
+        "value": 4949.0,
+        "displayValue": "83'"
+      },
+      "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+      "play": {
+        "id": "45740359",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Luis Otávio (Internacional) wins a free kick in the attacking half.",
+        "shortText": "Kaio Jorge Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 4949.0,
+          "displayValue": "83'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Luis Otávio"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:13:36Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.74,
+        "fieldPositionY": 0.579,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 97,
+      "time": {
+        "value": 5056.0,
+        "displayValue": "85'"
+      },
+      "text": "Substitution, Internacional. Raykkonen replaces Alan Rodríguez.",
+      "play": {
+        "id": "45740367",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Internacional. Raykkonen replaces Alan Rodríguez.",
+        "shortText": "Raykkonen Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5056.0,
+          "displayValue": "85'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Raykkonen"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Alan Rodríguez"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:15:23Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 98,
+      "time": {
+        "value": 5216.0,
+        "displayValue": "87'"
+      },
+      "text": "Substitution, Cruzeiro. Kenji replaces Kaio Jorge.",
+      "play": {
+        "id": "45740407",
+        "type": {
+          "id": "76",
+          "text": "Substitution",
+          "type": "substitution"
+        },
+        "text": "Substitution, Cruzeiro. Kenji replaces Kaio Jorge.",
+        "shortText": "Kaique Kenji Substitution",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5216.0,
+          "displayValue": "87'"
+        },
+        "team": {
+          "displayName": "Cruzeiro"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Kaique Kenji"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaio Jorge"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:18:02Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 99,
+      "time": {
+        "value": 5384.0,
+        "displayValue": "90'"
+      },
+      "text": "Foul by Vitão (Internacional).",
+      "play": {
+        "id": "45740429",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kenji (Cruzeiro) wins a free kick on the left wing.",
+        "shortText": "Vitão Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5384.0,
+          "displayValue": "90'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Vitão"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaique Kenji"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:20:51Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.716,
+        "fieldPositionY": 0.184,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 100,
+      "time": {
+        "value": 5384.0,
+        "displayValue": "90'"
+      },
+      "text": "Kenji (Cruzeiro) wins a free kick on the left wing.",
+      "play": {
+        "id": "45740429",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kenji (Cruzeiro) wins a free kick on the left wing.",
+        "shortText": "Vitão Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5384.0,
+          "displayValue": "90'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Vitão"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaique Kenji"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:20:51Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.716,
+        "fieldPositionY": 0.184,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 101,
+      "time": {
+        "value": 5386.0,
+        "displayValue": "90'"
+      },
+      "text": "Vitão (Internacional) is shown the yellow card for a bad foul.",
+      "play": {
+        "id": "45740430",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Vitão (Internacional) is shown the yellow card for a bad foul.",
+        "shortText": "Vitão Yellow Card",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5386.0,
+          "displayValue": "90'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Vitão"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:20:52Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 102,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+1'"
+      },
+      "text": "Fourth official has announced 5 minutes of added time."
+    },
+    {
+      "sequence": 103,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+1'"
+      },
+      "text": "Christian (Cruzeiro) wins a free kick on the right wing.",
+      "play": {
+        "id": "45740432",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Rafael Borré (Internacional).",
+        "shortText": "Rafael Borré Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+1'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Rafael Borré"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:21:58Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.804,
+        "fieldPositionY": 0.945,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 104,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+1'"
+      },
+      "text": "Foul by Rafael Borré (Internacional).",
+      "play": {
+        "id": "45740432",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Foul by Rafael Borré (Internacional).",
+        "shortText": "Rafael Borré Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+1'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Rafael Borré"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Christian"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:21:58Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.804,
+        "fieldPositionY": 0.945,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 105,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+1'"
+      },
+      "text": "Rafael Borré (Internacional) is shown the red card.",
+      "play": {
+        "id": "45740440",
+        "type": {
+          "id": "93",
+          "text": "Red Card",
+          "type": "red-card"
+        },
+        "text": "Rafael Borré (Internacional) is shown the red card.",
+        "shortText": "Rafael Borré Red Card",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+1'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Rafael Borré"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:21:59Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 106,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+2'"
+      },
+      "text": "Delay in match because of an injury Christian (Cruzeiro)."
+    },
+    {
+      "sequence": 107,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+3'"
+      },
+      "text": "Delay over. They are ready to continue."
+    },
+    {
+      "sequence": 108,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+4'"
+      },
+      "text": "Foul by Gustavo Prado (Internacional).",
+      "play": {
+        "id": "45740452",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaiki (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Gustavo Prado Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+4'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gustavo Prado"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaiki"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:24:23Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.8,
+        "fieldPositionY": 0.816,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 109,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+4'"
+      },
+      "text": "Kaiki (Cruzeiro) wins a free kick in the defensive half.",
+      "play": {
+        "id": "45740452",
+        "type": {
+          "id": "66",
+          "text": "Foul",
+          "type": "foul"
+        },
+        "text": "Kaiki (Cruzeiro) wins a free kick in the defensive half.",
+        "shortText": "Gustavo Prado Foul",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+4'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gustavo Prado"
+            }
+          },
+          {
+            "athlete": {
+              "displayName": "Kaiki"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:24:23Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.8,
+        "fieldPositionY": 0.816,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 110,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+4'"
+      },
+      "text": "Gustavo Prado (Internacional) is shown the yellow card for a bad foul.",
+      "play": {
+        "id": "45740470",
+        "type": {
+          "id": "94",
+          "text": "Yellow Card",
+          "type": "yellow-card"
+        },
+        "text": "Gustavo Prado (Internacional) is shown the yellow card for a bad foul.",
+        "shortText": "Gustavo Prado Yellow Card",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+4'"
+        },
+        "team": {
+          "displayName": "Internacional"
+        },
+        "participants": [
+          {
+            "athlete": {
+              "displayName": "Gustavo Prado"
+            }
+          }
+        ],
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:24:24Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 111,
+      "time": {
+        "value": 5400.0,
+        "displayValue": "90'+5'"
+      },
+      "text": "Second Half ends, Cruzeiro 2, Internacional 1.",
+      "play": {
+        "id": "45740477",
+        "type": {
+          "id": "83",
+          "text": "End Regular Time",
+          "type": "end-regular-time"
+        },
+        "text": "Second Half ends, Cruzeiro 2, Internacional 1.",
+        "period": {
+          "number": 2
+        },
+        "clock": {
+          "value": 5400.0,
+          "displayValue": "90'+5'"
+        },
+        "source": {
+          "id": "38",
+          "description": "SA.ENVOY"
+        },
+        "wallclock": "2025-08-23T23:26:10Z",
+        "goalPositionX": 0.0,
+        "goalPositionY": 0.0,
+        "fieldPositionX": 0.0,
+        "fieldPositionY": 0.0,
+        "fieldPosition2X": 0.0,
+        "fieldPosition2Y": 0.0
+      }
+    },
+    {
+      "sequence": 112,
+      "time": {
+        "value": 0.0,
+        "displayValue": ""
+      },
+      "text": "Match ends, Cruzeiro 2, Internacional 1."
+    }
+  ]
+}
