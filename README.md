@@ -181,6 +181,17 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - **Escalações, odds e representações tabular/sequencial (`src/cbp/features/tabular.py`, `src/cbp/features/sequential.py`):** escalações oficiais com `observed_at > cutoff_utc` ou `observed_at=None` são excluídas (`official_lineup_available=0.0`); odds de fechamento (`OddsType.CLOSING`) nunca entram como feature; odds de abertura (`OddsType.OPENING`) só entram se houver `observed_at <= cutoff_utc` verificável. `TabularFeaturePreprocessor` ajusta mediana/padronização apenas no treino com indicadores `<col>__is_missing`. `build_sequential_features(...)` gera tensores `(n_matches, k, 2 * F)` (`[home || away]` em ordem cronológica, right-padded) e `SequentialFeatureScaler` ignora estritamente posições de padding no `fit()`.
 - **Feature store unificado (`src/cbp/features/store.py`):** `FeatureStore` (`from_repository` ou em memória) expõe a mesma API as-of (`build_tabular`, `build_sequences`, `build_all`) para snapshots históricos e partidas futuras sem placar/resultado, preservando `cutoff_hours`, `xg_model_version`, `schema_version` e `schema_hash` SHA-256 determinístico.
 
+## Modelo tabular XGBoost e tuning temporal aninhado (`cbp.models`, etapa 12)
+
+- **Contrato base (`src/cbp/models/base.py`):** `BaseMatchModel` (`fit`, `predict_proba`, `save`, `load`) impõe ordem canônica `("H", "D", "A")`, validação de probabilidades somando `1.0` e `ModelArtifactMetadata` com `feature_schema`, `schema_hash`, `model_version`, `cutoff_utc`, `cutoff_hours`, `xg_model_version` e `preprocessor_state`.
+- **XGBoost multiclasse (`src/cbp/models/xgboost_model.py`):** `XGBoostMatchModel` (`objective="multi:softprob"`, `num_class=3`, `eval_metric="mlogloss"`) ajusta `TabularFeaturePreprocessor` estritamente no treino e persiste sem pickle (`xgb_booster.ubj` + `model_manifest.json`).
+- **Tuning Bayesiano aninhado (`src/cbp/models/tuning.py`):** `tune_on_inner_folds(...)` e `run_nested_temporal_oof(...)` fornecem interface comum Optuna (orçamento inicial `20` trials com tempo decorrido registrado) reutilizável por XGBoost, DNN e LSTM. A busca executa exclusivamente nas dobras internas estritamente anteriores a cada bloco OOF externo, sem consultar rótulos OOF, bloco reservado de calibração P1 ou teste final `2026`.
+
+```powershell
+# Treino OOF aninhado com tuning Optuna em modo de desenvolvimento (bloqueia 2026)
+.venv/Scripts/python -m cbp.models.tuning --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
+```
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -194,6 +205,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/mapping/ tests/ingest/ tests/sources/api_futebol/ -v
 .venv/Scripts/python -m pytest tests/xg/ -v
 .venv/Scripts/python -m pytest tests/features/ -v
+.venv/Scripts/python -m pytest tests/models/test_xgboost.py -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.xg --check --sample
