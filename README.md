@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–08)
+## Estado atual (Etapas 00–08, 11)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -52,7 +52,7 @@ Entregue até o momento:
   - CLI `python -m cbp.xg --check --sample` (opera estritamente em snapshots pré-2026; bloqueia 2026).
 
 ### Limites atuais
-- Ainda não há modelo de xG por chute (etapa 09), features (etapa 10), odds/harness integrado nesta branch (etapa 11 em paralelo), modelos P1/P2/P3 ou TUI executáveis (entregas das etapas 09–21).
+- Ainda não há modelo de xG por chute (etapa 09), features (etapa 10), modelos P1/P2/P3 ou TUI executáveis (entregas das etapas 09–10 e 12–21).
 - Cobertura histórica mínima de treino e exclusões (ex.: 2012 bloqueado para xG por ausência de commentary, ver [docs/COBERTURA.md](docs/COBERTURA.md)) são sempre medidas pelo inventário real; nenhuma contagem fixa substitui o inventário. Para temporadas históricas sem cobertura em `dadosfutebol`, a ingestão registra fallback explícito para ESPN.
 - Sem catálogo `api-futebol` válido, o mapeamento cruzado de atletas [D6] é registrado como parcial (`unavailable_d6_partial`), sem bloquear a ingestão ESPN.
 - Partidas quarentenadas pelo parser de chutes (sem commentary, VAR sem vínculo ou divergência de gols/chutes por lado) ficam bloqueadas para o treino/derivação de xG (etapa 09), sem apagar placares válidos.
@@ -155,6 +155,12 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m cbp.ingest --source espn --season 2025 --limit 5 --db-path data/cbp.sqlite --cache-dir cache
 ```
 
+## Odds de mercado (`football_data`) e harness temporal (`cbp.eval`, etapa 11)
+
+- **Fonte `football_data`** (`src/cbp/sources/football_data/`): baixa/carrega `BRA.csv` (`FootballDataClient`), valida odds decimais `> 1.0`, distingue abertura (`OddsType.OPENING`) vs. fechamento (`OddsType.CLOSING`) e vincula com segurança a partidas já existentes no SQLite via `TeamAliasResolver` e chave composta verificada (`FootballDataIngestor`), sem fabricar partidas nem presumir cobertura fixa. O `BRA.csv` padrão não possui timestamp verificável de abertura (`observed_at=None`) e alimenta exclusivamente o benchmark retrospectivo de fechamento.
+- **Particionamento versionado** (`config/temporal_splits.json` + `cbp.eval.walk_forward`): desenvolvimento `2022–2025` (warmup opcional `2012–2021` para xG auxiliar), últimos `20%` ordenados de `2025` reservados à calibração P1 sem dividir horários simultâneos, teste `2026` congelado e excluído de OOF/tuning/calibração. Dobras externas (OOF) e internas (tuning) ordenam por `kickoff_utc` real (nunca por `rodada`), aplicam gap padrão de `7` dias e expõem `train_cutoff_utc`, `auxiliary_xg_cutoff_utc` e `preprocessor_train_ids`.
+- **Métricas, baselines e auditoria de vazamento** (`cbp.eval.metrics`, `cbp.eval.leakage`): Log-Loss multiclasse (`H/D/A`), Brier multiclasse (`sum_c (p_c - y_c)^2`, uniforme = `2/3`), Top-label ECE com 10 bins fixos uniformes em `[0, 1]`, acurácia e recall por classe (`D`). Normaliza `1/odds` removendo overround (vetor bruto `1/odds` é rejeitado pelas métricas e serve apenas para auditoria de margem). Reporta universo global + interseção pareada com odds, cobertura e aviso de horizonte retrospectivo. Inclui baseline de frequências do treino, baseline neutro de médias de gols (Poisson) compartilhado com P2, testes de invariância temporal (mutação do futuro e do resultado atual), `FitCutoffAuditor` e controle auxiliar de permutação do alvo.
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -167,6 +173,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/mapping/ tests/ingest/ tests/sources/api_futebol/ -v
 .venv/Scripts/python -m pytest tests/xg/test_parser.py -v
+.venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.xg --check --sample
 .venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json

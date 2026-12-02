@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "config_version": "2026-etapa11-v1",
+  "description": "Configuracao versionada de particionamento temporal (PLANO §6, §12 R11/R17, §13).",
+  "ordering": {
+    "primary_key": "kickoff_utc",
+    "tie_breaker": "match_id",
+    "never_split_equal_kickoff": true,
+    "forbid_round_as_date_proxy": true
+  },
+  "periods": {
+    "auxiliary_xg_warmup_seasons": [
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+    ],
+    "development_seasons": [
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "calibration_p1": {
+      "season": 2025,
+      "tail_fraction": 0.2,
+      "never_split_equal_kickoff": true,
+      "reserved_from_oof_and_tuning": true
+    },
+    "final_test_seasons": [
+      2026
+    ],
+    "final_test_frozen": true
+  },
+  "walk_forward": {
+    "mode": "expanding_window",
+    "gap_days": 7,
+    "min_train_matches": 120,
+    "outer_block_matches": 60,
+    "outer_block_days": null,
+    "inner_tuning": {
+      "n_splits": 3,
+      "gap_days": 7,
+      "min_train_matches": 60,
+      "val_block_matches": 40
+    }
+  },
+  "forecast_horizon": {
+    "default_cutoff_hours_before_kickoff": 24,
+    "market_closing_is_retrospective_benchmark": true
+  }
+}
