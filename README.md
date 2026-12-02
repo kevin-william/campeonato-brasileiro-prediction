@@ -174,6 +174,13 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m cbp.xg.train --db-path data/cbp.db --artifacts-dir artifacts/xg --calibration-method isotonic --persist
 ```
 
+## Pipeline de features com disponibilidade temporal (`cbp.features`, etapa 10)
+
+- **Cutoff T-24h e política de disponibilidade (`src/cbp/features/elo.py`):** toda previsão usa `cutoff_utc = kickoff_utc - 24h` (timezone-aware UTC). Partidas são ordenadas por `kickoff_utc` real (nunca por `rodada`), mantendo horários simultâneos isolados. Para resultados/boxscores históricos sem timestamp de publicação verificável, aplica-se a hipótese conservadora declarada `kickoff_utc + 3h + 24h` (`availability_mode="assumed"`, margem configurável para sensibilidade); `fetched_at` nunca prova disponibilidade passada.
+- **Elo incremental e janelas móveis defasadas (`src/cbp/features/elo.py`, `src/cbp/features/rolling.py`):** `compute_pre_match_elo(...)`, `compute_team_rolling_features(...)` (janelas `5, 10, 20, 40` selecionáveis apenas no desenvolvimento interno) e `compute_point_in_time_standings_pressure(...)` filtram estritamente por `available_at <= cutoff_utc` e `match_id != target_match_id`. Valores ausentes no primeiro jogo ou em métricas faltantes são preservados como `NaN` (nunca fabricados como `0`).
+- **Escalações, odds e representações tabular/sequencial (`src/cbp/features/tabular.py`, `src/cbp/features/sequential.py`):** escalações oficiais com `observed_at > cutoff_utc` ou `observed_at=None` são excluídas (`official_lineup_available=0.0`); odds de fechamento (`OddsType.CLOSING`) nunca entram como feature; odds de abertura (`OddsType.OPENING`) só entram se houver `observed_at <= cutoff_utc` verificável. `TabularFeaturePreprocessor` ajusta mediana/padronização apenas no treino com indicadores `<col>__is_missing`. `build_sequential_features(...)` gera tensores `(n_matches, k, 2 * F)` (`[home || away]` em ordem cronológica, right-padded) e `SequentialFeatureScaler` ignora estritamente posições de padding no `fit()`.
+- **Feature store unificado (`src/cbp/features/store.py`):** `FeatureStore` (`from_repository` ou em memória) expõe a mesma API as-of (`build_tabular`, `build_sequences`, `build_all`) para snapshots históricos e partidas futuras sem placar/resultado, preservando `cutoff_hours`, `xg_model_version`, `schema_version` e `schema_hash` SHA-256 determinístico.
+
 ## Comandos de validação entregues
 
 ```powershell
@@ -186,6 +193,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/store/ -v
 .venv/Scripts/python -m pytest tests/mapping/ tests/ingest/ tests/sources/api_futebol/ -v
 .venv/Scripts/python -m pytest tests/xg/ -v
+.venv/Scripts/python -m pytest tests/features/ -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -m cbp.xg --check --sample
