@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–01)
+## Estado atual (Etapas 00–02)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -13,9 +13,14 @@ Entregue até o momento:
   - `SourceId` como string validada extensível (sem enum fechado de provedores) e zero dependência de `cbp.sources`, `cbp.store`, `cbp.mapping`, HTTP ou bibliotecas de ML.
   - `Shot` e `MatchEvent` com ID interno, `source_event_id`, `source`, `fetched_at`, `ordem`, `validade` e `annulled_by_event_id`; `Match` com `stat_provenance` imutável por campo.
   - `MetricRegistry` indexado por `(MetricScope, key)` com `unit`, `definition`, `ValueDomain`, classificação `canonical`/`extra` e inventário `MetricCoverage` por temporada (sem contagem artificial fixa).
+- **Etapa 02 (`sources` + `composition`):** Contratos de adaptadores, DTOs externos e política única de fontes fora do domínio (`src/cbp/sources/dtos.py`, `src/cbp/sources/base.py`, `src/cbp/composition/source_policy.py`):
+  - DTOs carregam apenas IDs externos (`external_id`, `source`, `fetched_at` UTC); adapters não alocam IDs internos.
+  - `SourceAdapter` (`@runtime_checkable Protocol` da §2.1), `SourceCapabilities` verificáveis (sem anunciar `Shot` antes do parser da etapa 08), `UnsupportedCapabilityError` e `SourceRegistry`.
+  - `SourcePolicy` (política provisória da §2.5/§11 fora do domínio, injetável em ingestão e store): `merge_metrics` independe da ordem de chegada, preserva todas as observações brutas e divergências, e rejeita fallback entre unidades/definições incompatíveis (isolando-as sob chave própria e marcando ausência na métrica canônica).
 
 ### Limites atuais
-- Ainda não há interfaces/adapters de fontes, política de composição, cliente HTTP, store SQLite, ingestão, parser, modelos ou TUI executáveis (entregas das etapas 02–21).
+- Ainda não há cliente HTTP/cache bruto, adapters concretos (`dadosfutebol`, `espn`), store SQLite, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 03–21).
+- A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
 
 ## Instalação reproduzível (Windows PowerShell · CPU padrão)
@@ -74,6 +79,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 ```powershell
 .venv/Scripts/python -m pytest tests/test_config.py -v
 .venv/Scripts/python -m pytest tests/domain/ -v
+.venv/Scripts/python -m pytest tests/sources/test_base.py -v
 .venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
 python scripts/gen_tasks.py --check

@@ -1,0 +1,53 @@
+"""Contratos e DTOs da camada de fontes."""
+
+from cbp.sources.base import (
+    Capability,
+    DuplicateSourceError,
+    SourceAdapter,
+    SourceCapabilities,
+    SourceError,
+    SourceNotFoundError,
+    SourceRegistry,
+    UnsupportedCapabilityError,
+    ensure_capability,
+)
+from cbp.sources.dtos import (
+    CommentaryEntryDTO,
+    CompetitionDTO,
+    LineupDTO,
+    MarketOddsDTO,
+    MatchDetailDTO,
+    MatchDTO,
+    MatchEventDTO,
+    PlayerAppearanceDTO,
+    PlayerDTO,
+    PlayerStatDTO,
+    SourceMatchKey,
+    TeamDTO,
+    TeamStatDTO,
+)
+
+__all__ = [
+    "Capability",
+    "CommentaryEntryDTO",
+    "CompetitionDTO",
+    "DuplicateSourceError",
+    "LineupDTO",
+    "MarketOddsDTO",
+    "MatchDTO",
+    "MatchDetailDTO",
+    "MatchEventDTO",
+    "PlayerAppearanceDTO",
+    "PlayerDTO",
+    "PlayerStatDTO",
+    "SourceAdapter",
+    "SourceCapabilities",
+    "SourceError",
+    "SourceMatchKey",
+    "SourceNotFoundError",
+    "SourceRegistry",
+    "TeamDTO",
+    "TeamStatDTO",
+    "UnsupportedCapabilityError",
+    "ensure_capability",
+]
