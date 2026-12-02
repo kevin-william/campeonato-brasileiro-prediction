@@ -33,6 +33,7 @@ from types import MappingProxyType
 import numpy as np
 
 from cbp.domain import MarketOdds, OddsType
+from cbp.gpu import require_cuda
 
 CLASSES: tuple[str, str, str] = ("H", "D", "A")
 CLASS_TO_INDEX: Mapping[str, int] = MappingProxyType({"H": 0, "D": 1, "A": 2})
@@ -315,9 +316,13 @@ class TrainFrequencyBaseline:
         return (float(self._priors[0]), float(self._priors[1]), float(self._priors[2]))
 
     def fit(self, y_train: Sequence[str | int]) -> TrainFrequencyBaseline:
+        import torch
+
         y_idx = encode_labels(y_train)
-        counts = np.bincount(y_idx, minlength=len(CLASSES)).astype(np.float64) + self._smoothing
-        self._priors = counts / counts.sum()
+        require_cuda()
+        y_t = torch.as_tensor(y_idx, dtype=torch.long, device="cuda")
+        counts = torch.bincount(y_t, minlength=len(CLASSES)).to(torch.float64) + self._smoothing
+        self._priors = (counts / counts.sum()).cpu().numpy()
         return self
 
     def predict_proba(self, n_samples: int) -> np.ndarray:

@@ -428,7 +428,8 @@ class TrainGoalRateBaseline:
 
     def fit(self, y_train: Sequence[int] | np.ndarray) -> TrainGoalRateBaseline:
         y = _validate_binary_target(y_train, require_both_classes=False)
-        self._goal_rate = float(np.mean(y))
+        require_cuda()
+        self._goal_rate = float(torch.as_tensor(y, dtype=torch.float64, device="cuda").mean().item())
         return self
 
     def predict_proba(self, n_shots: int) -> np.ndarray:
@@ -457,7 +458,8 @@ class TrainTeamGoalAverageBaseline:
             raise ValueError("team_match_goals deve ser vetor 1D nao vazio.")
         if not np.all(np.isfinite(arr)) or np.any(arr < 0.0):
             raise ValueError("team_match_goals deve conter valores finitos >= 0.")
-        self._mean_goals = float(np.mean(arr))
+        require_cuda()
+        self._mean_goals = float(torch.as_tensor(arr, dtype=torch.float64, device="cuda").mean().item())
         return self
 
     def predict(self, n_team_matches: int) -> np.ndarray:

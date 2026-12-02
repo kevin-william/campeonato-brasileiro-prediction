@@ -35,6 +35,7 @@ from typing import Any, Literal, Protocol
 
 import numpy as np
 import pandas as pd
+import torch
 import xgboost as xgb
 from xgboost import XGBRegressor
 
@@ -528,26 +529,26 @@ class TrainHistoricalXGBaseline:
         yh = _validate_non_negative_targets(y_home, name="y_home", n_expected=n)
         ya = _validate_non_negative_targets(y_away, name="y_away", n_expected=n)
 
-        league_h = float(np.mean(yh))
-        league_a = float(np.mean(ya))
+        require_cuda()
+        yh_t = torch.as_tensor(yh, dtype=torch.float64, device="cuda")
+        ya_t = torch.as_tensor(ya, dtype=torch.float64, device="cuda")
+        league_h, league_a = yh_t.mean(), ya_t.mean()
 
-        home_acc: dict[str, list[float]] = defaultdict(list)
-        away_acc: dict[str, list[float]] = defaultdict(list)
-        for tid_h, tid_a, vh, va in zip(home_team_ids, away_team_ids, yh, ya, strict=True):
-            home_acc[str(tid_h)].append(float(vh))
-            away_acc[str(tid_a)].append(float(va))
+        def team_means(team_ids: Sequence[str], values: torch.Tensor, league: torch.Tensor) -> dict[str, float]:
+            # Identidade/encoding e serializacao ficam no host; todas as estimativas
+            # de soma, contagem, media e shrinkage sao calculadas na GPU.
+            unique_teams = tuple(dict.fromkeys(str(tid) for tid in team_ids))
+            lookup = {tid: idx for idx, tid in enumerate(unique_teams)}
+            inverse = torch.as_tensor([lookup[str(tid)] for tid in team_ids], dtype=torch.long, device="cuda")
+            sums = torch.zeros(len(unique_teams), dtype=torch.float64, device="cuda").scatter_add_(0, inverse, values)
+            counts = torch.bincount(inverse, minlength=len(unique_teams)).to(torch.float64)
+            estimates = (sums + self.prior_strength * league) / (counts + self.prior_strength)
+            return dict(zip(unique_teams, estimates.cpu().tolist(), strict=True))
 
-        k = self.prior_strength
-        self._home_team_means = {
-            tid: float((sum(vals) + k * league_h) / (len(vals) + k))
-            for tid, vals in home_acc.items()
-        }
-        self._away_team_means = {
-            tid: float((sum(vals) + k * league_a) / (len(vals) + k))
-            for tid, vals in away_acc.items()
-        }
-        self._league_home_mean = league_h
-        self._league_away_mean = league_a
+        self._home_team_means = team_means(home_team_ids, yh_t, league_h)
+        self._away_team_means = team_means(away_team_ids, ya_t, league_a)
+        self._league_home_mean = float(league_h.item())
+        self._league_away_mean = float(league_a.item())
         self._fit_match_ids = frozenset(str(m) for m in match_ids) if match_ids is not None else frozenset()
         self._fitted = True
         return self
