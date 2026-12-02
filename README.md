@@ -4,7 +4,7 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapas 00–03)
+## Estado atual (Etapas 00–04)
 
 Entregue até o momento:
 - **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
@@ -22,11 +22,16 @@ Entregue até o momento:
   - `OriginRateAndQuotaManager`: rate limit configurável por origem (ESPN com limite conservador padrão de `60 req/min`; `dadosfutebol` com `10 req/min`, cota diária `100` e mensal `3000`), persistência de cotas em disco e relógio/sleeper injetáveis.
   - `RawCache`: chave determinística `(source, endpoint, params não secretos)`, blobs gzip imutáveis endereçados por SHA-256 (`blobs/`), metadados imutáveis (`snapshots/`), ponteiro corrente mutável (`pointers/`) e log separado de consultas (`checks/*.jsonl`). Payloads idênticos preservam bytes e `mtime` dos blobs; snapshots finalizados não expiram por TTL.
   - **Recuperação após interrupção:** escritas usam temp file + `os.replace` atômico; ao retomar após falha, `RawCache.cleanup_orphans()` remove `.tmp` órfãos preservando todos os blobs/ponteiros já confirmados e o arquivo de estado de cotas impede estourar limites na retomada.
+- **Etapa 04 (`sources/dadosfutebol`):** Adapter, mapper e CLI da fonte `dadosfutebol` (`src/cbp/sources/dadosfutebol/`):
+  - Implementa **apenas endpoints comprovados no plano free** (`GET /v1/me`, `GET /v1/campeonatos`, `GET /v1/campeonatos/{id}/rodadas`); não implementa nem anuncia rotas bloqueadas com 403 (`/estatisticas`, `/finalizacoes`, `/times`, `/partidas/{id}`).
+  - `map_rounds` produz DTOs externos preservando placares `None`, timestamps UTC, times embutidos e diagnósticos para status desconhecidos; rejeita divergência de temporada com `SeasonMismatchError` (nunca rotula temporada atual como histórica).
+  - Classificação ponto no tempo (`build_standings_table`) reconstrói a tabela exclusivamente com partidas finalizadas anteriores ao `cutoff` UTC (sem usar tabela final atual como feature histórica).
+  - CLI `python -m cbp.sources.dadosfutebol --season 2026 --check [--fixture <json>]` (validação offline sem chave ou consulta live exigindo `DADOSFUTEBOL_API_KEY`).
 
 ### Limites atuais
-- Ainda não há adapters concretos (`dadosfutebol`, `espn`), store SQLite integrado nesta branch, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 04–21).
+- Ainda não há adapter ESPN/piloto histórico integrado nesta branch, store SQLite integrado nesta branch, ingestão, parser de chutes, features, modelos ou TUI executáveis (entregas das etapas 05–21).
 - A política de canonicidade em `build_default_source_policy()` é explicitamente provisória (`provisional=True`, conforme PLANO §11 #1).
-- Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede.
+- Limites comerciais/operacionais em `default_origin_limits()` são padrões conservadores configuráveis e devem ser revalidados antes de coletas em rede; para histórico ausente em `dadosfutebol`, a ingestão usa fallback explícito ESPN.
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
 
 ## Instalação reproduzível (Windows PowerShell · CPU padrão)
@@ -87,7 +92,9 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/domain/ -v
 .venv/Scripts/python -m pytest tests/sources/test_base.py -v
 .venv/Scripts/python -m pytest tests/sources/test_http.py tests/sources/test_cache.py -v
+.venv/Scripts/python -m pytest tests/sources/dadosfutebol/ -v
 .venv/Scripts/python -m pytest tests/ -v
+.venv/Scripts/python -m cbp.sources.dadosfutebol --season 2026 --check --fixture tests/fixtures/dadosfutebol/rodadas_serieA.json
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
 python scripts/gen_tasks.py --check
 python scripts/verify_plan_excerpts.py docs/tasks --plan PLANO.md
