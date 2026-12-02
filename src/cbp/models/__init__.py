@@ -29,6 +29,17 @@ from cbp.models.lstm_model import (
     slice_sequential_dataset,
     subset_sequential_dataset,
 )
+from cbp.models.oof import (
+    OOF_SCHEMA_VERSION,
+    BaseModelOOFSpec,
+    OOFBundle,
+    OOFFoldProvenance,
+    OOFManifest,
+    generate_oof,
+    hash_match_ids,
+    prob_columns_for_model,
+    validate_oof_dataframe,
+)
 from cbp.models.tuning import (
     DEFAULT_OPTUNA_TRIALS,
     FoldDataBuilder,
@@ -50,6 +61,7 @@ from cbp.models.xgboost_model import (
 __all__ = [
     "AblationMode",
     "BaseMatchModel",
+    "BaseModelOOFSpec",
     "CANONICAL_CLASSES",
     "DEFAULT_DNN_HYPERPARAMETERS",
     "DEFAULT_LSTM_HYPERPARAMETERS",
@@ -63,6 +75,10 @@ __all__ = [
     "ModelFactory",
     "NestedFoldResult",
     "NestedOOFResult",
+    "OOFBundle",
+    "OOFFoldProvenance",
+    "OOFManifest",
+    "OOF_SCHEMA_VERSION",
     "SearchSpaceFn",
     "SequenceAblationResult",
     "SequenceLSTMModel",
@@ -74,8 +90,11 @@ __all__ = [
     "ablate_sequence_order",
     "compute_model_schema_hash",
     "dnn_search_space",
+    "generate_oof",
+    "hash_match_ids",
     "lstm_search_space",
     "match_result_label",
+    "prob_columns_for_model",
     "resolve_torch_device",
     "run_lstm_order_ablation",
     "run_nested_temporal_oof",
@@ -83,5 +102,6 @@ __all__ = [
     "slice_sequential_dataset",
     "subset_sequential_dataset",
     "tune_on_inner_folds",
+    "validate_oof_dataframe",
     "xgboost_search_space",
 ]

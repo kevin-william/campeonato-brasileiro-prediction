@@ -189,11 +189,16 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 - **LSTM sequencial PyTorch (`src/cbp/models/lstm_model.py`, etapa 14):** `SequenceLSTMModel` (`SequenceLSTMNet`, `nn.LSTM` puro com `1–2` camadas, `batch_first=True`, `dropout` inter-camadas apenas quando `num_layers > 1`, sem argumentos Keras) processa tensores `(n_matches, k, 2 * F)` com `pack_padded_sequence` para selecionar o último timestep válido e vetor explícito de cobertura `[home_len / k, away_len / k]` (suportando `length == 0` sem inventar jogos). `SequentialFeatureScaler` ignora estritamente padding no `fit()` e é serializado junto aos pesos (`lstm_weights.pt`, `weights_only=True`, `LSTM_REPRODUCIBILITY_ATOL = 1e-5`). Inclui ablação de ordem (`ablate_sequence_order`, `run_lstm_order_ablation`) comparando LSTM ordenada vs. sem ordem vs. XGBoost nas mesmas dobras walk-forward.
 - **Tuning Bayesiano aninhado (`src/cbp/models/tuning.py`):** `tune_on_inner_folds(...)` e `run_nested_temporal_oof(...)` fornecem interface comum Optuna (orçamento inicial `20` trials com tempo decorrido registrado) reutilizável por XGBoost, DNN e LSTM. A busca executa exclusivamente nas dobras internas estritamente anteriores a cada bloco OOF externo, sem consultar rótulos OOF, bloco reservado de calibração P1 ou teste final `2026`.
 
+- **Predições OOF temporais aninhadas (`src/cbp/models/oof.py`, etapa 15):** `generate_oof(...)` instancia um modelo fresco por dobra externa e por trial interno para cada especificação em `model_specs` (`XGBoost`, `DNN`, `LSTM`), executa o tuning interno estritamente no passado, audita cortes de treino, tuning e xG auxiliar via `FitCutoffAuditor`, e exclui estritamente aquecimento (`warmup`), bloco reservado de calibração P1 (`calibration_p1`) e teste final `2026`. `OOFBundle` persiste `oof_predictions.parquet` + `oof_manifest.json` (sem pickle) com hashes SHA-256 de proveniência (`oof_match_ids_sha256`, `train_ids_sha256`, `tuning_ids_sha256`, `aux_xg_ids_sha256`, exclusões) e validação de integridade no `load()`.
+
 ```powershell
-# Treino OOF aninhado com tuning Optuna em modo de desenvolvimento (bloqueia 2026)
+# Treino OOF aninhado por modelo individual (bloqueia 2026)
 .venv/Scripts/python -m cbp.models.tuning --model xgboost --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 .venv/Scripts/python -m cbp.models.tuning --model dnn --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 .venv/Scripts/python -m cbp.models.tuning --model lstm --device cpu --develop --trials 20 --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
+
+# Geracao da matriz OOF alinhada (XGBoost + DNN + LSTM) para stacking (bloqueia 2026)
+.venv/Scripts/python -m cbp.models.oof --develop --trials 20 --output-dir artifacts/oof --db-path data/cbp.db --xg-model-version xg_xgb_v1_oof
 ```
 
 ## Modelo P3: xG pré-jogo (`cbp.models.prematch_xg`, etapa 18)
@@ -231,6 +236,7 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 .venv/Scripts/python -m pytest tests/models/test_xgboost.py -v
 .venv/Scripts/python -m pytest tests/models/test_dnn.py -v
 .venv/Scripts/python -m pytest tests/models/test_lstm.py -v
+.venv/Scripts/python -m pytest tests/models/test_oof.py -v
 .venv/Scripts/python -m pytest tests/eval/ tests/sources/football_data/ -v
 .venv/Scripts/python -m pytest tests/models/test_prematch_xg.py -v
 .venv/Scripts/python -m pytest tests/ -v
