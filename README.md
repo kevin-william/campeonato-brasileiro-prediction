@@ -4,16 +4,18 @@ Motor local-first de coleta, modelagem de xG próprio, predição de resultados 
 
 Plano e contratos arquiteturais: [PLANO.md](PLANO.md) · Índice de tarefas: [docs/tasks/index.md](docs/tasks/index.md).
 
-## Estado atual (Etapa 00 — Bootstrap reproduzível)
+## Estado atual (Etapas 00–01)
 
-Entregue nesta etapa:
-- Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão).
-- Configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), sem leitura de credenciais no import.
-- Lock de dependências com hashes em `requirements.lock` gerado via `pip-tools` (Windows / Python 3.12 / CPU).
-- Fixtures de teste com diretórios temporários isolados (`tests/conftest.py`) e testes de configuração (`tests/test_config.py`).
+Entregue até o momento:
+- **Etapa 00 (`infra`):** Pacote Python `cbp` em layout `src/` (`src/cbp/`) para **Python 3.12** (CPU padrão), configuração explícita em `cbp.config` (`load_config`, `AppConfig`, `PathsConfig`, `SourceEndpointConfig`, `SecretRedactingFilter`), `requirements.lock` com hashes (`pip-tools==7.7.0`, Windows x86_64 / Python 3.12.6 / CPU) e fixtures isoladas (`tests/conftest.py`).
+- **Etapa 01 (`domain`):** Entidades fechadas imutáveis (`src/cbp/domain/entities.py`), registry de métricas canônicas (`src/cbp/domain/metrics.py`) e teste AST de fronteira (`tests/domain/test_no_source_imports.py`):
+  - 12 entidades fechadas + `PlayerAppearance` por `(player_id, match_id)` com minutos, papel (`PlayerRole | None`, preservando `None`), vínculo temporal de time, `fetched_at` UTC obrigatório e `observed_at` opcional.
+  - `SourceId` como string validada extensível (sem enum fechado de provedores) e zero dependência de `cbp.sources`, `cbp.store`, `cbp.mapping`, HTTP ou bibliotecas de ML.
+  - `Shot` e `MatchEvent` com ID interno, `source_event_id`, `source`, `fetched_at`, `ordem`, `validade` e `annulled_by_event_id`; `Match` com `stat_provenance` imutável por campo.
+  - `MetricRegistry` indexado por `(MetricScope, key)` com `unit`, `definition`, `ValueDomain`, classificação `canonical`/`extra` e inventário `MetricCoverage` por temporada (sem contagem artificial fixa).
 
-### Limites desta etapa
-- Ainda não há ingestão de APIs, banco SQLite, features, modelos ou TUI executáveis (entregas das etapas 01–21).
+### Limites atuais
+- Ainda não há interfaces/adapters de fontes, política de composição, cliente HTTP, store SQLite, ingestão, parser, modelos ou TUI executáveis (entregas das etapas 02–21).
 - O lock `requirements.lock` fixa dependências para **Windows x86_64 + Python 3.12 + CPU**; uso de GPU requer instalação opcional de PyTorch compatível com CUDA (ver seção abaixo).
 
 ## Instalação reproduzível (Windows PowerShell · CPU padrão)
@@ -71,6 +73,8 @@ py -3.12 -m venv "$env:TEMP\cbp-pip-tools"
 
 ```powershell
 .venv/Scripts/python -m pytest tests/test_config.py -v
+.venv/Scripts/python -m pytest tests/domain/ -v
+.venv/Scripts/python -m pytest tests/ -v
 .venv/Scripts/python -c "import cbp.config; print(cbp.config.__file__)"
 python scripts/gen_tasks.py --check
 python scripts/verify_plan_excerpts.py docs/tasks --plan PLANO.md
