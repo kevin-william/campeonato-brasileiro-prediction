@@ -20,6 +20,7 @@ dependencies = [
     "torch",
     "typer",
     "rich",
+    "textual",
 ]
 
 [project.optional-dependencies]

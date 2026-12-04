@@ -11,7 +11,6 @@ import numpy as np
 import pandas as pd
 import pytest
 from rich.console import Console
-import torch
 
 from cbp.features.store import FeatureStoreConfig
 from cbp.features.tabular import TargetMatchSpec
@@ -230,7 +229,7 @@ def test_tiny_gpu_bundles_predict_future_unlabeled_match_offline_without_refit(t
         upcoming=app.upcoming(after=future-timedelta(days=1),limit=1)
         assert [item['match_id'] for item in upcoming]==['synthetic_future']
         assert app.upcoming(after=future+timedelta(days=1))==[]
-        with pytest.raises(ValueError,match='nao encontrada'):
+        with pytest.raises(ValueError,match='não encontrada'):
             app.match('absent')
         with pytest.raises(ValueError,match='anterior ao congelamento'):
             app.match('synthetic_train_00')

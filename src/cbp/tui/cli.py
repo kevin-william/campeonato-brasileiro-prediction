@@ -17,6 +17,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--db-path',type=Path,default=Path('data/cbp.db'),help='SQLite local existente')
     parser.add_argument('--artifacts-dir',type=Path,default=Path('artifacts'),help='Diretório dos bundles congelados')
     commands=parser.add_subparsers(dest='command')
+    dashboard=commands.add_parser('dashboard',help='TUI interativa: dashboard, seleção de partida e de time')
+    dashboard.add_argument('--db-path',type=Path,default=argparse.SUPPRESS,help='SQLite local existente')
+    dashboard.add_argument('--artifacts-dir',type=Path,default=argparse.SUPPRESS,help='Diretório dos bundles congelados')
     upcoming=commands.add_parser('proximas',help='Próximas partidas agendadas no snapshot local')
     upcoming.add_argument('--limit',type=int,default=5)
     upcoming.add_argument('--apos',type=str,help='Data inicial ISO 8601 com timezone; padrão agora em UTC')
@@ -37,6 +40,16 @@ def main(argv=None, *, console: Console | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    if args.command=='dashboard':
+        # A TUI interativa tem o proprio terminal; nao usa a Console da CLI.
+        from cbp.tui.interactive import run as run_interactive
+        try:
+            return run_interactive(
+                db_path=args.db_path or Path('data/cbp.db'),
+                artifacts_dir=args.artifacts_dir or Path('artifacts'))
+        except (OSError,ValueError,RuntimeError,KeyError,sqlite3.Error) as exc:
+            console.print(f'Não foi possível abrir a previsão offline: {exc}',style='red',markup=False)
+            return 2
     try:
         with OfflineApp(db_path=args.db_path,artifacts_dir=args.artifacts_dir) as app:
             if args.command=='proximas':
