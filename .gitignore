@@ -54,3 +54,14 @@ htmlcov/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Documentação local: somente o README da raiz é versionado
+/docs/
+*.[mM][dD]
+!/README.md
+
+# Ferramentas locais do planejamento removido do repositório
+/scripts/gen_tasks.py
+/scripts/verify_plan_excerpts.py
+/scripts/task_specs.json
+/tests/plan_tools/
